@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { FANS, fanValue, normalizeFanOverrides } from '@/data/fans';
 import { calculateFan, type HandInput, type Tile } from './mahjong';
 
 const T = (s: 't' | 's' | 'w', n: number): Tile =>
@@ -313,5 +314,47 @@ describe('港式台牌判番', () => {
     expect(r.ok).toBe(true);
     expect(r.items.find((i) => i.id === 'wugang')?.fan).toBe(160);
     expect(r.items.some((i) => i.id === 'sigang')).toBe(false);
+  });
+
+  it('自訂大三風會用 60 番取代預設 40 番', () => {
+    // 東南西三刻＋123筒＋456索＋88萬眼
+    const hand = [DONG,DONG,DONG,NAN,NAN,NAN,29,29,29,0,1,2,12,13,14,25];
+    const standard = calculateFan(base(hand, 25));
+    const custom = calculateFan(base(hand, 25), { dasanfeng: 60 });
+    expect(standard.items.find((i) => i.id === 'dasanfeng')?.fan).toBe(40);
+    expect(custom.items.find((i) => i.id === 'dasanfeng')?.fan).toBe(60);
+    expect(custom.total).toBe(standard.total + 20);
+  });
+
+  it('明暗兩計會揀自訂暗番，手動計值亦用同一設定', () => {
+    const hand = [0,1,2,0,1,2,12,13,14,24,25,26,4,4,4,ZHONG];
+    const r = calculateFan(base(hand, ZHONG), { yibg: [7, 16] });
+    expect(r.items.find((i) => i.id === 'yibg')?.fan).toBe(16);
+    const item = FANS.find((f) => f.id === 'dasanfeng')!;
+    expect(fanValue(item, false, 60)).toBe(60);
+  });
+
+  it('自訂正花係每隻番數，會乘返花牌數目', () => {
+    const hand = [
+      T('t',1),T('t',2),T('t',3),
+      T('t',4),T('t',5),T('t',6),
+      T('s',7),T('s',8),T('s',9),
+      T('w',2),T('w',3),T('w',4),
+      T('w',5),T('w',6),
+      T('s',9),T('s',9),
+    ];
+    const r = calculateFan(base(hand, T('w',7), { zhengFlowers: 2 }), { zhenghua: 3 });
+    expect(r.items.find((i) => i.id === 'zhenghua')?.fan).toBe(6);
+  });
+
+  it('自訂番數資料會過濾無效數值同未修改項目', () => {
+    expect(normalizeFanOverrides({
+      dasanfeng: 60,
+      qingyise: 100,
+      yibg: [7, 16],
+      wuhua: -1,
+      zimo: 1.5,
+      zlong: [10, 'bad'],
+    })).toEqual({ dasanfeng: 60, yibg: [7, 16] });
   });
 });

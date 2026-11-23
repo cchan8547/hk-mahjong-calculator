@@ -63,6 +63,13 @@ describe('手動補加防重複及矛盾規則', () => {
     expect(after[0].fan).toBe(5);
   });
 
+  it('特殊自摸取代門清一摸八時會保留自訂門前清番數', () => {
+    const after = applyManualOverrides([auto('mqymb', 8)], ['gangshang'], 7);
+    expect(after).toHaveLength(1);
+    expect(after[0].id).toBe('menqing');
+    expect(after[0].fan).toBe(7);
+  });
+
   it('自動高階牌型已包含嘅細項唔可以再手動加', () => {
     expect(manualBlockReason('sanyuan', baseInput, [auto('dasanyuan', 60)], [])).toContain('已經包含');
     expect(manualBlockReason('ddh', baseInput, [auto('kkh', 120)], [])).toContain('唔可以同時計');
