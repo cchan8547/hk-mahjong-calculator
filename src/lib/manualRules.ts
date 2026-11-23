@@ -1,41 +1,5 @@
-import { FANS } from '@/data/fans';
+import { covers, FANS } from '@/data/fans';
 import type { FanResult, HandInput } from './mahjong';
-
-// 手動番種 ID 對應自動判番 ID（自動 ID 可能帶花色／數字後綴）。
-const AUTO_PATTERNS: Record<string, RegExp> = {
-  laoshao: /^laoshao[012]$/,
-  laoshaoke: /^laoshaoke[012]?$/,
-  xixiangfeng: /^xxf\d+$/,
-  sanetongshun: /^ssts\d+$/,
-  sansbg: /^ssbg3$/,
-  yssbg: /^yssbg[012]$/,
-  zlong: /^zalong$/,
-  qinglong: /^qinglong[012]$/,
-  shuangtongke: /^stk\d+$/,
-  xsstke: /^xstk\d+$/,
-  dsstke: /^dstk\d+$/,
-  shuanglianke: /^sslk[012]$/,
-  xsslk: /^xsslk[012]$/,
-  dsslk: /^dslk3[012]$/,
-  xsslk4: /^xslk4[012]$/,
-  dsslk4: /^dslk4[012]$/,
-  xwlk5: /^xwlk5[012]$/,
-  dwlk5: /^dwlk5[012]$/,
-  liulk: /^liulk[012]$/,
-  sgy1: /^sgy1_\d+$/,
-  sgy2: /^sgy2_\d+$/,
-  sgy4: /^sgy4_\d+$/,
-  fengpai: /^feng[0-3]$/,
-  zhengfeng: /^zhengfeng[0-3]$/,
-  zhengwei: /^zhengwei[0-3]$/,
-  sanyuan: /^sy\d+$/,
-  xydayuwu: /^(xiaoyuwu|dayuwu)$/,
-  hunxd: /^(hunxiao|hunda)$/,
-};
-
-function covers(manualId: string, autoId: string): boolean {
-  return manualId === autoId || !!AUTO_PATTERNS[manualId]?.test(autoId);
-}
 
 function nameOf(id: string): string {
   return FANS.find((f) => f.id === id)?.name ?? id;
@@ -220,7 +184,11 @@ export function manualBlockReason(
 }
 
 // 手動高階牌型成立後，自動結果入面被包含嘅細項唔再重複計。
-export function applyManualOverrides(autoItems: FanResult[], manualIds: string[]): FanResult[] {
+export function applyManualOverrides(
+  autoItems: FanResult[],
+  manualIds: string[],
+  menqingFan = 5
+): FanResult[] {
   let items = [...autoItems];
   for (const source of manualIds) {
     const targets = INCLUDES[source] ?? [];
@@ -231,7 +199,7 @@ export function applyManualOverrides(autoItems: FanResult[], manualIds: string[]
   const replacesZimo = manualIds.some((id) => (INCLUDES[id] ?? []).includes('zimo'));
   if (replacesZimo && items.some((i) => i.id === 'mqymb')) {
     items = items.flatMap((i) =>
-      i.id === 'mqymb' ? [{ id: 'menqing', name: '門前清', fan: 5, note: '特殊自摸牌型已取代自摸部分' }] : [i]
+      i.id === 'mqymb' ? [{ id: 'menqing', name: '門前清', fan: menqingFan, note: '特殊自摸牌型已取代自摸部分' }] : [i]
     );
   }
   return items;

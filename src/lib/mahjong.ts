@@ -2,6 +2,8 @@
 // 規則依據「港式台牌番表Wfc」；常見牌型自動判，特殊時態番種由用家手動補加。
 // 多種拆解時取總番最高（疑點利益歸食糊者）。
 
+import { applyAutoFanOverrides, type FanOverrides } from '@/data/fans';
+
 export type Tile = number; // 0-8 筒, 9-17 索, 18-26 萬, 27東 28南 29西 30北 31中 32發 33白
 
 export interface Meld {
@@ -646,7 +648,7 @@ function tryLiGu(input: HandInput): FanResult[] | null {
 }
 
 // ---------- 主入口 ----------
-export function calculateFan(input: HandInput): CalcResult {
+export function calculateFan(input: HandInput, overrides: FanOverrides = {}): CalcResult {
   if (input.winTile == null) return { ok: false, error: '請先揀食糊嗰張牌', items: [], total: 0 };
   const meldTiles = input.melds.reduce((s, m) => s + m.tiles.length, 0);
   const gangCount = input.melds.filter((m) => m.type === 'ming' || m.type === 'an').length;
@@ -671,11 +673,13 @@ export function calculateFan(input: HandInput): CalcResult {
 
   const ssy = tryShiSanYao(input);
   if (ssy) {
-    return { ok: true, items: ssy, total: ssy.reduce((s, i) => s + i.fan, 0) };
+    const items = applyAutoFanOverrides(ssy, overrides, input);
+    return { ok: true, items, total: items.reduce((s, i) => s + i.fan, 0) };
   }
   const ligu = tryLiGu(input);
   if (ligu) {
-    return { ok: true, items: ligu, total: ligu.reduce((s, i) => s + i.fan, 0) };
+    const items = applyAutoFanOverrides(ligu, overrides, input);
+    return { ok: true, items, total: items.reduce((s, i) => s + i.fan, 0) };
   }
 
   const counts = new Array(34).fill(0);
@@ -700,7 +704,7 @@ export function calculateFan(input: HandInput): CalcResult {
       ...d,
       sets: [...meldSets, ...d.sets.map((s) => ({ ...s, gang: false }))],
     };
-    const items = scoreDecomp(full, { input, allTiles: [] });
+    const items = applyAutoFanOverrides(scoreDecomp(full, { input, allTiles: [] }), overrides, input);
     const total = items.reduce((s, i) => s + i.fan, 0);
     if (total > bestTotal) {
       bestTotal = total;

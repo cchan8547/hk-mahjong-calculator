@@ -1,11 +1,14 @@
 // 港式台牌番表（依據「港式台牌番表Wfc」整理）
 // fan: 單一番數；[明, 暗]：可分明暗兩種計法
 
+export type FanValue = number | [number, number];
+export type FanOverrides = Record<string, FanValue>;
+
 export interface FanItem {
   id: string;
   cat: string;
   name: string;
-  fan: number | [number, number];
+  fan: FanValue;
   note?: string;
   // 可重複疊加（如 槓上槓自摸 20/40/80/160、混帶X 疊加）
   repeatable?: boolean;
@@ -203,12 +206,144 @@ export const CASH: CashItem[] = [
   { id: 'qiqiangyi', name: '七搶一／一搶七', dai: 6 },
 ];
 
-export function fanValue(item: FanItem, concealed: boolean): number {
-  if (Array.isArray(item.fan)) return concealed ? item.fan[1] : item.fan[0];
-  return item.fan;
+export function fanValue(item: FanItem, concealed: boolean, override?: FanValue): number {
+  const value = override ?? item.fan;
+  if (Array.isArray(value)) return concealed ? value[1] : value[0];
+  return value;
 }
 
-export function fanLabel(item: FanItem): string {
-  if (Array.isArray(item.fan)) return `${item.fan[0]}/${item.fan[1]}`;
-  return item.fan > 0 ? `${item.fan}` : '—';
+export function fanLabel(item: FanItem, override?: FanValue): string {
+  const value = override ?? item.fan;
+  if (Array.isArray(value)) return `${value[0]}/${value[1]}`;
+  if (value > 0 || override !== undefined) return `${value}`;
+  return '—';
+}
+
+// 自動判番 ID 對應番表 ID；有啲自動 ID 會帶花色、數字或牌張後綴。
+const AUTO_PATTERNS: Record<string, RegExp> = {
+  laoshao: /^laoshao[012]$/,
+  laoshaoke: /^laoshaoke[012]?$/,
+  xixiangfeng: /^xxf\d+$/,
+  sanetongshun: /^ssts\d+$/,
+  sansbg: /^ssbg3$/,
+  yssbg: /^yssbg[012]$/,
+  sanwbg: /^sswbg$/,
+  zlong: /^zalong$/,
+  qinglong: /^qinglong[012]$/,
+  shuangtongke: /^stk\d+$/,
+  xsstke: /^xstk\d+$/,
+  dsstke: /^dstk\d+$/,
+  shuanglianke: /^sslk[012]$/,
+  xsslk: /^xsslk[012]$/,
+  dsslk: /^dslk3[012]$/,
+  xsslk4: /^xslk4[012]$/,
+  dsslk4: /^dslk4[012]$/,
+  xwlk5: /^xwlk5[012]$/,
+  dwlk5: /^dwlk5[012]$/,
+  liulk: /^liulk[012]$/,
+  sgy1: /^sgy1_\d+$/,
+  sgy2: /^sgy2_\d+$/,
+  sgy4: /^sgy4_\d+$/,
+  fengpai: /^feng[0-3]$/,
+  zhengfeng: /^zhengfeng[0-3]$/,
+  zhengwei: /^zhengwei[0-3]$/,
+  sanyuan: /^sy\d+$/,
+  xydayuwu: /^(xiaoyuwu|dayuwu)$/,
+  hunxd: /^(hunxiao|hunda)$/,
+};
+
+export function covers(manualId: string, autoId: string): boolean {
+  return manualId === autoId || !!AUTO_PATTERNS[manualId]?.test(autoId);
+}
+
+export function autoFanId(autoId: string): string | null {
+  if (FANS.some((f) => f.id === autoId)) return autoId;
+  return Object.keys(AUTO_PATTERNS).find((id) => covers(id, autoId)) ?? null;
+}
+
+export function isAutoFanCustomized(autoId: string, overrides: FanOverrides): boolean {
+  const id = autoFanId(autoId);
+  return !!id && overrides[id] !== undefined;
+}
+
+interface AutoFanLike {
+  id: string;
+  name: string;
+  fan: number;
+  note?: string;
+}
+
+// 每個拆解都套用自訂番數，再比較總番；正花／爛花按每隻嘅設定乘返數目。
+export function applyAutoFanOverrides<T extends AutoFanLike>(
+  items: T[],
+  overrides: FanOverrides,
+  flowers?: { zhengFlowers: number; lanFlowers: number }
+): T[] {
+  return items.map((item) => {
+    const id = autoFanId(item.id);
+    const definition = id ? FANS.find((f) => f.id === id) : undefined;
+    const custom = id ? overrides[id] : undefined;
+    if (!definition || custom === undefined) return item;
+
+    let fan = item.fan;
+    if (Array.isArray(definition.fan) && Array.isArray(custom)) {
+      const concealed = item.fan === definition.fan[1] && definition.fan[0] !== definition.fan[1];
+      fan = custom[concealed ? 1 : 0];
+    } else if (typeof definition.fan === 'number' && typeof custom === 'number') {
+      fan = custom;
+      if (item.id === 'zhenghua') fan = custom * Math.max(1, flowers?.zhengFlowers ?? 1);
+      if (item.id === 'lanhua') fan = custom * Math.max(1, flowers?.lanFlowers ?? 1);
+    }
+    return fan === item.fan ? item : { ...item, fan };
+  });
+}
+
+const STORAGE_KEY = 'hk-mahjong-fan-overrides-v1';
+const validNumber = (n: unknown): n is number =>
+  typeof n === 'number' && Number.isInteger(n) && n >= 0 && n <= 9999;
+
+// 只保留有效而且同預設不同嘅數值，避免舊版資料或手改 localStorage 整壞計算。
+export function normalizeFanOverrides(value: unknown): FanOverrides {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
+  const source = value as Record<string, unknown>;
+  const result: FanOverrides = {};
+  for (const item of FANS) {
+    if (item.fan === 0) continue;
+    const candidate = source[item.id];
+    if (Array.isArray(item.fan)) {
+      if (
+        Array.isArray(candidate) &&
+        candidate.length === 2 &&
+        validNumber(candidate[0]) &&
+        validNumber(candidate[1])
+      ) {
+        if (candidate[0] !== item.fan[0] || candidate[1] !== item.fan[1])
+          result[item.id] = [candidate[0], candidate[1]];
+      }
+    } else if (validNumber(candidate) && candidate !== item.fan) {
+      result[item.id] = candidate;
+    }
+  }
+  return result;
+}
+
+export function loadFanOverrides(): FanOverrides {
+  if (typeof window === 'undefined') return {};
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    return raw ? normalizeFanOverrides(JSON.parse(raw)) : {};
+  } catch {
+    return {};
+  }
+}
+
+export function saveFanOverrides(overrides: FanOverrides): FanOverrides {
+  const clean = normalizeFanOverrides(overrides);
+  try {
+    if (Object.keys(clean).length === 0) window.localStorage.removeItem(STORAGE_KEY);
+    else window.localStorage.setItem(STORAGE_KEY, JSON.stringify(clean));
+  } catch {
+    // 私密瀏覽或儲存額滿時仍可在今次使用，只係唔保證重新整理後保留。
+  }
+  return clean;
 }
