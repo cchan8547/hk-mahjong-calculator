@@ -2,6 +2,10 @@
 
 A mobile-first Hong Kong mahjong fan calculator built with React, TypeScript, Vite and Tailwind CSS.
 
+## Live website
+
+[Open 港式台牌計番器](https://mj1125.kimi.page)
+
 ## Features
 
 - Tile-button input with separate concealed hand, winning tile and exposed melds
