@@ -1,6 +1,17 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { calculateFan, tileName, type HandInput, type Meld, type Tile } from '@/lib/mahjong';
-import { CATEGORIES, CASH, FANS, fanLabel, fanValue, type FanItem } from '@/data/fans';
+import {
+  CATEGORIES,
+  CASH,
+  FANS,
+  fanLabel,
+  fanValue,
+  isAutoFanCustomized,
+  loadFanOverrides,
+  saveFanOverrides,
+  type FanItem,
+  type FanOverrides,
+} from '@/data/fans';
 import { applyManualOverrides, manualBlockReason } from '@/lib/manualRules';
 import TileFace from '@/components/TileFace';
 
@@ -39,6 +50,277 @@ interface ManualInstance {
 }
 let uidSeq = 1;
 
+type FanDraft = Record<string, { first: string; second: string }>;
+
+function makeFanDraft(overrides: FanOverrides): FanDraft {
+  const draft: FanDraft = {};
+  for (const item of FANS) {
+    const value = overrides[item.id] ?? item.fan;
+    draft[item.id] = Array.isArray(value)
+      ? { first: String(value[0]), second: String(value[1]) }
+      : { first: String(value), second: '' };
+  }
+  return draft;
+}
+
+function FanSettings({
+  open,
+  overrides,
+  onClose,
+  onSave,
+}: {
+  open: boolean;
+  overrides: FanOverrides;
+  onClose: () => void;
+  onSave: (next: FanOverrides) => void;
+}) {
+  const [draft, setDraft] = useState<FanDraft>(() => makeFanDraft(overrides));
+  const [activeCat, setActiveCat] = useState('全部');
+  const [search, setSearch] = useState('');
+  const [error, setError] = useState('');
+  const [errorId, setErrorId] = useState('');
+  const searchRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    setDraft(makeFanDraft(overrides));
+    setActiveCat('全部');
+    setSearch('');
+    setError('');
+    setErrorId('');
+    const oldOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const timer = window.setTimeout(() => searchRef.current?.focus(), 50);
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.clearTimeout(timer);
+      document.body.style.overflow = oldOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [open, overrides, onClose]);
+
+  const differsFromDefault = (item: FanItem) => {
+    const row = draft[item.id];
+    if (!row || item.fan === 0) return false;
+    if (Array.isArray(item.fan))
+      return row.first !== String(item.fan[0]) || row.second !== String(item.fan[1]);
+    return row.first !== String(item.fan);
+  };
+  const modifiedCount = FANS.filter(differsFromDefault).length;
+  const visible = FANS.filter((item) => {
+    const inCategory = activeCat === '全部' || item.cat === activeCat;
+    const query = search.trim().toLowerCase();
+    const matches = !query || `${item.name} ${item.note ?? ''}`.toLowerCase().includes(query);
+    return inCategory && matches;
+  });
+
+  function updateRow(id: string, field: 'first' | 'second', value: string) {
+    setDraft((prev) => ({ ...prev, [id]: { ...prev[id], [field]: value } }));
+    if (errorId === id) {
+      setError('');
+      setErrorId('');
+    }
+  }
+
+  function resetItem(item: FanItem) {
+    setDraft((prev) => ({
+      ...prev,
+      [item.id]: Array.isArray(item.fan)
+        ? { first: String(item.fan[0]), second: String(item.fan[1]) }
+        : { first: String(item.fan), second: '' },
+    }));
+  }
+
+  function saveDraft() {
+    const next: FanOverrides = {};
+    for (const item of FANS) {
+      if (item.fan === 0) continue;
+      const row = draft[item.id];
+      const firstText = row.first.trim();
+      const secondText = row.second.trim();
+      const valid = (text: string) => /^\d+$/.test(text) && Number(text) <= 9999;
+      if (!valid(firstText) || (Array.isArray(item.fan) && !valid(secondText))) {
+        setErrorId(item.id);
+        setError(`「${item.name}」請輸入 0 至 9999 嘅整數。`);
+        setActiveCat(item.cat);
+        setSearch('');
+        return;
+      }
+      if (Array.isArray(item.fan)) {
+        const value: [number, number] = [Number(firstText), Number(secondText)];
+        if (value[0] !== item.fan[0] || value[1] !== item.fan[1]) next[item.id] = value;
+      } else {
+        const value = Number(firstText);
+        if (value !== item.fan) next[item.id] = value;
+      }
+    }
+    onSave(next);
+  }
+
+  if (!open) return null;
+
+  return (
+    <div
+      className="fixed inset-0 z-40 flex items-end md:items-center justify-center bg-[#071b15]/75 backdrop-blur-sm md:p-6"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+    >
+      <section
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="fan-settings-title"
+        className="h-[94dvh] md:h-[85dvh] w-full md:max-w-3xl bg-[#123f31] text-[#f4ecd8] border border-[#2c6350] md:rounded-2xl rounded-t-2xl overflow-hidden flex flex-col shadow-2xl"
+      >
+        <header className="px-4 py-3 border-b border-[#2c6350] flex items-start gap-3">
+          <div className="flex-1">
+            <h2 id="fan-settings-title" className="text-lg font-bold">番數設定</h2>
+            <p className="text-xs text-[#a8c9b8] mt-1 leading-relaxed">
+              固定番數可逐項修改；明暗兩計可分開設定。公式類維持原本計法。
+            </p>
+          </div>
+          <button
+            onClick={onClose}
+            className="min-h-11 px-3 rounded-lg bg-[#1c5240] text-sm cursor-pointer hover:bg-[#256a54]"
+            aria-label="取消並關閉番數設定"
+          >
+            取消
+          </button>
+        </header>
+
+        <div className="px-4 pt-3 space-y-3">
+          <p className="text-xs text-[#a8c9b8]">
+            保存後會即刻用於自動判番同手動補加；設定只儲存喺呢個瀏覽器。
+          </p>
+          <input
+            ref={searchRef}
+            type="search"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder="搜尋牌型，例如：大三風"
+            aria-label="搜尋要修改嘅牌型"
+            className="w-full h-11 rounded-lg bg-[#0d3328] border border-[#2c6350] px-3 text-base text-[#f4ecd8] placeholder:text-[#8fb3a1]"
+          />
+          <div className="flex gap-2 overflow-x-auto pb-1">
+            {['全部', ...CATEGORIES].map((category) => (
+              <button
+                key={category}
+                onClick={() => setActiveCat(category)}
+                className={`shrink-0 min-h-11 px-3 rounded-lg text-sm cursor-pointer transition-colors ${
+                  activeCat === category ? 'bg-[#e8b93c] text-[#123f31] font-bold' : 'bg-[#1c5240] text-[#cfe6d8]'
+                }`}
+              >
+                {category}
+              </button>
+            ))}
+          </div>
+          {error && <p role="alert" className="text-sm text-[#f2b09b]">{error}</p>}
+        </div>
+
+        <div className="flex-1 min-h-0 overflow-y-auto px-4 mt-2">
+          {visible.length === 0 ? (
+            <p className="py-8 text-center text-sm text-[#a8c9b8]">搵唔到相關牌型。</p>
+          ) : (
+            <div className="divide-y divide-[#2c6350]/60">
+              {visible.map((item) => {
+                const row = draft[item.id];
+                const changed = differsFromDefault(item);
+                return (
+                  <div id={`fan-setting-${item.id}`} key={item.id} className="py-3">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <div className="flex-1 min-w-32">
+                        <div className="text-sm font-medium">
+                          {item.name}
+                          {changed && <span className="text-xs text-[#e8b93c] ml-2">已改</span>}
+                        </div>
+                        <div className="text-xs text-[#a8c9b8] mt-0.5">Wfc 預設：{fanLabel(item)}{item.fan !== 0 ? ' 番' : ''}</div>
+                      </div>
+                      {item.fan === 0 ? (
+                        <span className="text-xs text-[#a8c9b8] py-2">按公式／情況計</span>
+                      ) : Array.isArray(item.fan) ? (
+                        <div className="flex gap-2">
+                          {(['first', 'second'] as const).map((field, index) => (
+                            <label key={field} className="flex items-center gap-1.5 text-xs text-[#cfe6d8]">
+                              {index === 0 ? '明' : '暗'}
+                              <input
+                                type="number"
+                                inputMode="numeric"
+                                min="0"
+                                max="9999"
+                                step="1"
+                                value={row[field]}
+                                onChange={(event) => updateRow(item.id, field, event.target.value)}
+                                aria-label={`${item.name}${index === 0 ? '明' : '暗'}番數`}
+                                aria-invalid={errorId === item.id}
+                                className="h-11 w-20 rounded-lg bg-[#0d3328] border border-[#2c6350] px-2 text-right text-base text-[#f4ecd8]"
+                              />
+                            </label>
+                          ))}
+                        </div>
+                      ) : (
+                        <label className="flex items-center gap-1.5 text-xs text-[#cfe6d8]">
+                          番數
+                          <input
+                            type="number"
+                            inputMode="numeric"
+                            min="0"
+                            max="9999"
+                            step="1"
+                            value={row.first}
+                            onChange={(event) => updateRow(item.id, 'first', event.target.value)}
+                            aria-label={`${item.name}番數`}
+                            aria-invalid={errorId === item.id}
+                            className="h-11 w-24 rounded-lg bg-[#0d3328] border border-[#2c6350] px-2 text-right text-base text-[#f4ecd8]"
+                          />
+                        </label>
+                      )}
+                    </div>
+                    <div className="flex items-start justify-between gap-2 mt-1">
+                      <p className="text-xs text-[#a8c9b8] leading-relaxed">{item.note ?? ' '}</p>
+                      {changed && (
+                        <button
+                          onClick={() => resetItem(item)}
+                          className="shrink-0 min-h-11 px-2 text-xs text-[#e8b93c] cursor-pointer hover:underline"
+                          aria-label={`還原${item.name}預設番數`}
+                        >
+                          還原
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        <footer className="px-4 py-3 border-t border-[#2c6350] bg-[#0d3328] flex items-center gap-2 pb-[calc(12px+env(safe-area-inset-bottom))]">
+          <div className="flex-1 text-xs text-[#a8c9b8]">{modifiedCount} 項同預設不同</div>
+          <button
+            onClick={() => {
+              setDraft(makeFanDraft({}));
+              setError('');
+              setErrorId('');
+            }}
+            className="min-h-11 px-3 rounded-lg bg-[#1c5240] text-sm cursor-pointer hover:bg-[#256a54]"
+          >
+            還原全部
+          </button>
+          <button
+            onClick={saveDraft}
+            className="min-h-11 px-4 rounded-lg bg-[#e8b93c] text-[#123f31] text-sm font-bold cursor-pointer hover:bg-[#f0c958]"
+          >
+            保存設定
+          </button>
+        </footer>
+      </section>
+    </div>
+  );
+}
+
 export default function Home() {
   const [hand, setHand] = useState<Tile[]>([]);
   const [winTile, setWinTile] = useState<Tile | null>(null);
@@ -56,13 +338,25 @@ export default function Home() {
   const [activeCat, setActiveCat] = useState<string>('時態類');
   const [manual, setManual] = useState<ManualInstance[]>([]);
   const [cashCounts, setCashCounts] = useState<Record<string, number>>({});
+  const [fanOverrides, setFanOverrides] = useState<FanOverrides>(() => loadFanOverrides());
+  const [showFanSettings, setShowFanSettings] = useState(false);
 
   const input: HandInput = {
     hand, winTile, melds, zimo, dealer, dealerStreak, roundWind, seatWind, zhengFlowers, lanFlowers,
   };
-  const result = useMemo(() => calculateFan(input), [hand, winTile, melds, zimo, dealer, dealerStreak, roundWind, seatWind, zhengFlowers, lanFlowers]);
+  const result = useMemo(
+    () => calculateFan(input, fanOverrides),
+    [hand, winTile, melds, zimo, dealer, dealerStreak, roundWind, seatWind, zhengFlowers, lanFlowers, fanOverrides]
+  );
 
   const itemMap = useMemo(() => new Map(FANS.map((f) => [f.id, f])), []);
+  const menqingFan = fanValue(itemMap.get('menqing')!, false, fanOverrides.menqing);
+  const customFanCount = Object.keys(fanOverrides).length;
+
+  function updateFanOverrides(next: FanOverrides) {
+    setFanOverrides(saveFanOverrides(next));
+    setShowFanSettings(false);
+  }
 
   // 逐項覆核手動紀錄：狀態改變後變成矛盾嘅項目會自動移除。
   const validManual: ManualInstance[] = [];
@@ -73,7 +367,7 @@ export default function Home() {
     const reason = manualBlockReason(p.id, input, autoItems, validManual.map((x) => x.id), item.repeatable);
     if (reason) continue;
     validManual.push(p);
-    autoItems = applyManualOverrides(result.ok ? result.items : [], validManual.map((x) => x.id));
+    autoItems = applyManualOverrides(result.ok ? result.items : [], validManual.map((x) => x.id), menqingFan);
   }
   useEffect(() => {
     if (validManual.length !== manual.length) setManual(validManual);
@@ -82,7 +376,7 @@ export default function Home() {
   const manualIds = validManual.map((p) => p.id);
   const manualTotal = validManual.reduce((s, p) => {
     const item = itemMap.get(p.id);
-    return item ? s + fanValue(item, p.concealed) : s;
+    return item ? s + fanValue(item, p.concealed, fanOverrides[p.id]) : s;
   }, 0);
   const cashTotal = CASH.reduce((s, c) => s + (cashCounts[c.id] || 0) * c.dai, 0);
   const autoTotal = autoItems.reduce((s, i) => s + i.fan, 0);
@@ -145,11 +439,33 @@ export default function Home() {
   return (
     <div className="min-h-100dvh bg-[#123f31] text-[#f4ecd8] pb-36">
       <header className="px-4 pt-4 pb-3 border-b border-[#2c6350]">
-        <h1 className="text-xl font-bold tracking-wide">港式台牌計番器</h1>
-        <p className="text-xs text-[#a8c9b8] mt-0.5">撳牌入型 · 自動計番 · 番表速查補加</p>
+        <div className="flex items-center gap-3">
+          <div className="flex-1">
+            <h1 className="text-xl font-bold tracking-wide">港式台牌計番器</h1>
+            <p className="text-xs text-[#a8c9b8] mt-0.5">撳牌入型 · 自動計番 · 番表速查補加</p>
+          </div>
+          <button
+            onClick={() => setShowFanSettings(true)}
+            className="min-h-11 px-3 rounded-lg bg-[#1c5240] text-sm text-[#f4ecd8] cursor-pointer hover:bg-[#256a54] shrink-0"
+          >
+            番數設定{customFanCount > 0 ? `（${customFanCount}）` : ''}
+          </button>
+        </div>
       </header>
 
       <main className="px-3 py-3 space-y-3">
+        {customFanCount > 0 && (
+          <section className="rounded-xl border border-[#e8b93c]/60 bg-[#0d3328] px-3 py-2 flex items-center gap-3">
+            <p className="flex-1 text-sm text-[#f4ecd8]">已套用 {customFanCount} 項自訂番數</p>
+            <button
+              onClick={() => setShowFanSettings(true)}
+              className="min-h-11 px-2 text-sm text-[#e8b93c] cursor-pointer hover:underline"
+            >
+              檢查／修改
+            </button>
+          </section>
+        )}
+
         {/* 牌區 */}
         <section className="bg-[#185041]/60 rounded-xl p-3 border border-[#2c6350]/40 space-y-3">
           <div className="flex items-center justify-between">
@@ -370,7 +686,10 @@ export default function Home() {
                     {i.name}
                     {i.note && <span className="block text-xs text-[#9dc0ae]">{i.note}</span>}
                   </span>
-                  <span className="text-[#e8b93c] font-bold shrink-0">{i.fan} 番</span>
+                  <span className="text-[#e8b93c] font-bold shrink-0">
+                    {i.fan} 番
+                    {isAutoFanCustomized(i.id, fanOverrides) && <span className="block text-xs text-right">自訂</span>}
+                  </span>
                 </div>
               ))}
               <div className="border-t border-[#2c6350]/60 pt-1.5 flex justify-between text-sm font-bold">
@@ -407,7 +726,7 @@ export default function Home() {
                       {p.concealed ? '暗' : '明'}
                     </button>
                   )}
-                  <span className="text-[#e8b93c] font-bold">{fanValue(item, p.concealed)} 番</span>
+                  <span className="text-[#e8b93c] font-bold">{fanValue(item, p.concealed, fanOverrides[p.id])} 番</span>
                   <button
                     onClick={() => setManual((prev) => prev.filter((x) => x.uid !== p.uid))}
                     className="w-8 h-8 rounded-lg text-[#e07a5f] cursor-pointer hover:bg-[#1c5240]"
@@ -454,7 +773,7 @@ export default function Home() {
                     <div key={item.id} className="flex items-center gap-2 bg-[#0d3328]/70 rounded-lg px-2.5 py-2">
                       <div className="flex-1 min-w-0">
                         <span className="text-sm">{item.name}</span>
-                        <span className="text-[#e8b93c] text-xs font-bold ml-2">{fanLabel(item)} 番</span>
+                        <span className="text-[#e8b93c] text-xs font-bold ml-2">{fanLabel(item, fanOverrides[item.id])} 番</span>
                         {item.note && <p className="text-xs text-[#9dc0ae] mt-0.5">{item.note}</p>}
                         {blockReason && <p className="text-xs text-[#e7a58f] mt-0.5">{blockReason}</p>}
                       </div>
@@ -521,6 +840,13 @@ export default function Home() {
           </div>
         </section>
       </main>
+
+      <FanSettings
+        open={showFanSettings}
+        overrides={fanOverrides}
+        onClose={() => setShowFanSettings(false)}
+        onSave={updateFanOverrides}
+      />
 
       {/* 底部總計 */}
       <footer className="fixed bottom-0 left-0 right-0 z-20 bg-[#0d3328]/97 backdrop-blur border-t border-[#2c6350] px-4 py-3 pb-[calc(12px+env(safe-area-inset-bottom))]">
