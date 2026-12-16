@@ -28,15 +28,16 @@ const MODES: [Mode, string][] = [
 
 const WINDS = ['東', '南', '西', '北'];
 
-// 牌仔樣式
 function TileChip({ t, onClick, gold }: { t: Tile; onClick?: () => void; gold?: boolean }) {
+  const classes = `inline-flex min-w-11 min-h-11 items-center justify-center rounded-md shadow-sm transition ${
+    gold ? 'ring-3 ring-[#82a488] rounded-lg' : ''
+  }`;
+  if (!onClick) return <span className={classes}><TileFace t={t} w={30} /></span>;
   return (
     <button
       onClick={onClick}
       aria-label={tileName(t)}
-      className={`rounded-md shadow-sm cursor-pointer active:scale-95 transition ${
-        gold ? 'ring-3 ring-[#e8b93c] rounded-lg' : 'hover:brightness-105'
-      }`}
+      className={`${classes} cursor-pointer hover:brightness-105 active:scale-95`}
     >
       <TileFace t={t} w={30} />
     </button>
@@ -164,7 +165,7 @@ function FanSettings({
 
   return (
     <div
-      className="fixed inset-0 z-40 flex items-end md:items-center justify-center bg-[#071b15]/75 backdrop-blur-sm md:p-6"
+      className="fixed inset-0 z-40 flex items-end md:items-center justify-center bg-[#151a16]/75 backdrop-blur-sm md:p-6"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
@@ -173,18 +174,18 @@ function FanSettings({
         role="dialog"
         aria-modal="true"
         aria-labelledby="fan-settings-title"
-        className="h-[94dvh] md:h-[85dvh] w-full md:max-w-3xl bg-[#123f31] text-[#f4ecd8] border border-[#2c6350] md:rounded-2xl rounded-t-2xl overflow-hidden flex flex-col shadow-2xl"
+        className="h-[94dvh] md:h-[85dvh] w-full md:max-w-3xl bg-[#151a16] text-[#d8d5cb] border border-[#52665a] md:rounded-2xl rounded-t-2xl overflow-hidden flex flex-col shadow-2xl"
       >
-        <header className="px-4 py-3 border-b border-[#2c6350] flex items-start gap-3">
+        <header className="px-4 py-3 border-b border-[#52665a] flex items-start gap-3">
           <div className="flex-1">
             <h2 id="fan-settings-title" className="text-lg font-bold">番數設定</h2>
-            <p className="text-xs text-[#a8c9b8] mt-1 leading-relaxed">
+            <p className="text-xs text-[#a6aea5] mt-1 leading-relaxed">
               固定番數可逐項修改；明暗兩計可分開設定。公式類維持原本計法。
             </p>
           </div>
           <button
             onClick={onClose}
-            className="min-h-11 px-3 rounded-lg bg-[#1c5240] text-sm cursor-pointer hover:bg-[#256a54]"
+            className="min-h-11 px-3 rounded-lg bg-[#344c3c] text-sm cursor-pointer hover:bg-[#405a47]"
             aria-label="取消並關閉番數設定"
           >
             取消
@@ -192,7 +193,7 @@ function FanSettings({
         </header>
 
         <div className="px-4 pt-3 space-y-3">
-          <p className="text-xs text-[#a8c9b8]">
+          <p className="text-xs text-[#a6aea5]">
             保存後會即刻用於自動判番同手動補加；設定只儲存喺呢個瀏覽器。
           </p>
           <input
@@ -202,7 +203,7 @@ function FanSettings({
             onChange={(event) => setSearch(event.target.value)}
             placeholder="搜尋牌型，例如：大三風"
             aria-label="搜尋要修改嘅牌型"
-            className="w-full h-11 rounded-lg bg-[#0d3328] border border-[#2c6350] px-3 text-base text-[#f4ecd8] placeholder:text-[#8fb3a1]"
+            className="w-full h-11 rounded-lg bg-[#1c2720] border border-[#52665a] px-3 text-base text-[#d8d5cb] placeholder:text-[#8fb3a1]"
           />
           <div className="flex gap-2 overflow-x-auto pb-1">
             {['全部', ...CATEGORIES].map((category) => (
@@ -210,21 +211,21 @@ function FanSettings({
                 key={category}
                 onClick={() => setActiveCat(category)}
                 className={`shrink-0 min-h-11 px-3 rounded-lg text-sm cursor-pointer transition-colors ${
-                  activeCat === category ? 'bg-[#e8b93c] text-[#123f31] font-bold' : 'bg-[#1c5240] text-[#cfe6d8]'
+                  activeCat === category ? 'bg-[#82a488] text-[#151a16] font-bold' : 'bg-[#344c3c] text-[#cdd4ca]'
                 }`}
               >
                 {category}
               </button>
             ))}
           </div>
-          {error && <p role="alert" className="text-sm text-[#f2b09b]">{error}</p>}
+          {error && <p role="alert" className="text-sm text-[#d1a08e]">{error}</p>}
         </div>
 
         <div className="flex-1 min-h-0 overflow-y-auto px-4 mt-2">
           {visible.length === 0 ? (
-            <p className="py-8 text-center text-sm text-[#a8c9b8]">搵唔到相關牌型。</p>
+            <p className="py-8 text-center text-sm text-[#a6aea5]">搵唔到相關牌型。</p>
           ) : (
-            <div className="divide-y divide-[#2c6350]/60">
+            <div className="divide-y divide-[#52665a]/60">
               {visible.map((item) => {
                 const row = draft[item.id];
                 const changed = differsFromDefault(item);
@@ -234,16 +235,16 @@ function FanSettings({
                       <div className="flex-1 min-w-32">
                         <div className="text-sm font-medium">
                           {item.name}
-                          {changed && <span className="text-xs text-[#e8b93c] ml-2">已改</span>}
+                          {changed && <span className="text-xs text-[#82a488] ml-2">已改</span>}
                         </div>
-                        <div className="text-xs text-[#a8c9b8] mt-0.5">Wfc 預設：{fanLabel(item)}{item.fan !== 0 ? ' 番' : ''}</div>
+                        <div className="text-xs text-[#a6aea5] mt-0.5">預設：{fanLabel(item)}{item.fan !== 0 ? ' 番' : ''}</div>
                       </div>
                       {item.fan === 0 ? (
-                        <span className="text-xs text-[#a8c9b8] py-2">按公式／情況計</span>
+                        <span className="text-xs text-[#a6aea5] py-2">按公式／情況計</span>
                       ) : Array.isArray(item.fan) ? (
                         <div className="flex gap-2">
                           {(['first', 'second'] as const).map((field, index) => (
-                            <label key={field} className="flex items-center gap-1.5 text-xs text-[#cfe6d8]">
+                            <label key={field} className="flex items-center gap-1.5 text-xs text-[#cdd4ca]">
                               {index === 0 ? '明' : '暗'}
                               <input
                                 type="number"
@@ -255,13 +256,13 @@ function FanSettings({
                                 onChange={(event) => updateRow(item.id, field, event.target.value)}
                                 aria-label={`${item.name}${index === 0 ? '明' : '暗'}番數`}
                                 aria-invalid={errorId === item.id}
-                                className="h-11 w-20 rounded-lg bg-[#0d3328] border border-[#2c6350] px-2 text-right text-base text-[#f4ecd8]"
+                                className="h-11 w-20 rounded-lg bg-[#1c2720] border border-[#52665a] px-2 text-right text-base text-[#d8d5cb]"
                               />
                             </label>
                           ))}
                         </div>
                       ) : (
-                        <label className="flex items-center gap-1.5 text-xs text-[#cfe6d8]">
+                        <label className="flex items-center gap-1.5 text-xs text-[#cdd4ca]">
                           番數
                           <input
                             type="number"
@@ -273,17 +274,17 @@ function FanSettings({
                             onChange={(event) => updateRow(item.id, 'first', event.target.value)}
                             aria-label={`${item.name}番數`}
                             aria-invalid={errorId === item.id}
-                            className="h-11 w-24 rounded-lg bg-[#0d3328] border border-[#2c6350] px-2 text-right text-base text-[#f4ecd8]"
+                            className="h-11 w-24 rounded-lg bg-[#1c2720] border border-[#52665a] px-2 text-right text-base text-[#d8d5cb]"
                           />
                         </label>
                       )}
                     </div>
                     <div className="flex items-start justify-between gap-2 mt-1">
-                      <p className="text-xs text-[#a8c9b8] leading-relaxed">{item.note ?? ' '}</p>
+                      <p className="text-xs text-[#a6aea5] leading-relaxed">{item.note ?? ' '}</p>
                       {changed && (
                         <button
                           onClick={() => resetItem(item)}
-                          className="shrink-0 min-h-11 px-2 text-xs text-[#e8b93c] cursor-pointer hover:underline"
+                          className="shrink-0 min-h-11 px-2 text-xs text-[#82a488] cursor-pointer hover:underline"
                           aria-label={`還原${item.name}預設番數`}
                         >
                           還原
@@ -297,21 +298,21 @@ function FanSettings({
           )}
         </div>
 
-        <footer className="px-4 py-3 border-t border-[#2c6350] bg-[#0d3328] flex items-center gap-2 pb-[calc(12px+env(safe-area-inset-bottom))]">
-          <div className="flex-1 text-xs text-[#a8c9b8]">{modifiedCount} 項同預設不同</div>
+        <footer className="px-4 py-3 border-t border-[#52665a] bg-[#1c2720] flex items-center gap-2 pb-[calc(12px+env(safe-area-inset-bottom))]">
+          <div className="flex-1 text-xs text-[#a6aea5]">{modifiedCount} 項同預設不同</div>
           <button
             onClick={() => {
               setDraft(makeFanDraft({}));
               setError('');
               setErrorId('');
             }}
-            className="min-h-11 px-3 rounded-lg bg-[#1c5240] text-sm cursor-pointer hover:bg-[#256a54]"
+            className="min-h-11 px-3 rounded-lg bg-[#344c3c] text-sm cursor-pointer hover:bg-[#405a47]"
           >
             還原全部
           </button>
           <button
             onClick={saveDraft}
-            className="min-h-11 px-4 rounded-lg bg-[#e8b93c] text-[#123f31] text-sm font-bold cursor-pointer hover:bg-[#f0c958]"
+            className="min-h-11 px-4 rounded-lg bg-[#82a488] text-[#151a16] text-sm font-bold cursor-pointer hover:bg-[#91b195]"
           >
             保存設定
           </button>
@@ -358,7 +359,6 @@ export default function Home() {
     setShowFanSettings(false);
   }
 
-  // 逐項覆核手動紀錄：狀態改變後變成矛盾嘅項目會自動移除。
   const validManual: ManualInstance[] = [];
   let autoItems = result.ok ? result.items : [];
   for (const p of manual) {
@@ -388,7 +388,6 @@ export default function Home() {
     setManual((prev) => [...prev, { uid: uidSeq++, id: item.id, concealed: false }]);
   }
 
-  // 每款牌已用幾多張（防多過 4）
   const used = useMemo(() => {
     const c = new Array(34).fill(0);
     for (const t of hand) c[t]++;
@@ -404,10 +403,7 @@ export default function Home() {
   function tapTile(t: Tile) {
     const need = mode === 'ming' || mode === 'an' ? 4 : mode === 'pong' || mode === 'chow' ? 3 : 1;
     if (mode === 'chow') {
-      if (t >= 27 || t % 9 > 6) return; // 順子要筒索萬且 1-7 起
-      if (used[t] > 0 || used[t + 1] > 0 || used[t + 2] > 0) {
-        // 只檢查上限，實際可共用
-      }
+      if (t >= 27 || t % 9 > 6) return;
       if (used[t] >= 4 || used[t + 1] >= 4 || used[t + 2] >= 4) return;
       setMelds((m) => [...m, { type: 'chow', tiles: [t, t + 1, t + 2] }]);
       setMode('hand');
@@ -437,53 +433,58 @@ export default function Home() {
   for (const p of validManual) manualCountById[p.id] = (manualCountById[p.id] || 0) + 1;
 
   return (
-    <div className="min-h-100dvh bg-[#123f31] text-[#f4ecd8] pb-36">
-      <header className="px-4 pt-4 pb-3 border-b border-[#2c6350]">
-        <div className="flex items-center gap-3">
-          <div className="flex-1">
-            <h1 className="text-xl font-bold tracking-wide">港式台牌計番器</h1>
-            <p className="text-xs text-[#a8c9b8] mt-0.5">撳牌入型 · 自動計番 · 番表速查補加</p>
+    <div className="app-shell min-h-100dvh text-[#d8d5cb] pb-36">
+      <header className="px-4 pt-5 pb-5 border-b border-[#52665a]/60">
+        <div className="flex items-center gap-4 max-w-3xl mx-auto">
+          <div className="brand-mark" aria-hidden="true">台</div>
+          <div className="flex-1 min-w-0">
+            <div className="text-[10px] font-semibold tracking-[0.18em] text-[#82a488] mb-1">HONG KONG · 17 TILES</div>
+            <h1 className="display-font text-xl sm:text-2xl leading-tight">港式台牌計番器</h1>
+            <p className="text-xs text-[#a6aea5] mt-1">撳牌入型 · 自動計番 · 番表速查補加</p>
           </div>
           <button
             onClick={() => setShowFanSettings(true)}
-            className="min-h-11 px-3 rounded-lg bg-[#1c5240] text-sm text-[#f4ecd8] cursor-pointer hover:bg-[#256a54] shrink-0"
+            className="control-button min-h-11 px-3 rounded-[10px] border-[#82a488]/70 bg-transparent text-sm text-[#d8d5cb] cursor-pointer hover:bg-[#82a488] hover:text-[#353630] shrink-0"
+            aria-label={`番數設定${customFanCount > 0 ? `，已自訂 ${customFanCount} 項` : ''}`}
           >
-            番數設定{customFanCount > 0 ? `（${customFanCount}）` : ''}
+            設定{customFanCount > 0 ? ` · ${customFanCount}` : ''}
           </button>
         </div>
       </header>
 
-      <main className="px-3 py-3 space-y-3">
+      <main className="px-3 sm:px-4 py-5 space-y-5 max-w-3xl mx-auto">
         {customFanCount > 0 && (
-          <section className="rounded-xl border border-[#e8b93c]/60 bg-[#0d3328] px-3 py-2 flex items-center gap-3">
-            <p className="flex-1 text-sm text-[#f4ecd8]">已套用 {customFanCount} 項自訂番數</p>
+          <section className="border-l-2 border-[#82a488] bg-[#1c2720]/70 px-4 py-2 flex items-center gap-3">
+            <p className="flex-1 text-sm text-[#d8d5cb]">已套用 {customFanCount} 項自訂番數</p>
             <button
               onClick={() => setShowFanSettings(true)}
-              className="min-h-11 px-2 text-sm text-[#e8b93c] cursor-pointer hover:underline"
+              className="min-h-11 px-2 text-sm text-[#82a488] cursor-pointer hover:underline"
             >
               檢查／修改
             </button>
           </section>
         )}
 
-        {/* 牌區 */}
-        <section className="bg-[#185041]/60 rounded-xl p-3 border border-[#2c6350]/40 space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="text-xs text-[#a8c9b8]">
-              已入 {totalTiles}/{expectedTiles} 張
-            </span>
-            <button onClick={clearAll} className="text-xs text-[#e07a5f] cursor-pointer hover:underline">
+        <section className="panel p-4 space-y-4">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <div className="section-kicker mb-2">01 · 牌局</div>
+              <span className="text-xs text-[#a6aea5]">
+                已入 <strong className="text-[#d8d5cb] text-sm">{totalTiles}</strong>/{expectedTiles} 張
+              </span>
+            </div>
+            <button onClick={clearAll} className="min-h-11 px-2 text-xs text-[#d1a08e] cursor-pointer hover:underline">
               清空重入
             </button>
           </div>
 
           {melds.length > 0 && (
             <div>
-              <div className="text-xs text-[#a8c9b8] mb-1.5">副露</div>
+              <div className="text-xs text-[#a6aea5] mb-1.5">副露</div>
               <div className="space-y-1.5">
                 {melds.map((m, i) => (
                   <div key={i} className="flex items-center gap-1.5 flex-wrap">
-                    <span className="text-xs w-9 text-[#e8b93c]">
+                    <span className="text-xs w-9 text-[#82a488]">
                       {{ pong: '碰', chow: '上', ming: '明槓', an: '暗槓' }[m.type]}
                     </span>
                     {m.tiles.map((t, j) => (
@@ -491,7 +492,7 @@ export default function Home() {
                     ))}
                     <button
                       onClick={() => setMelds((ms) => ms.filter((_, k) => k !== i))}
-                      className="ml-1 w-8 h-8 rounded-lg text-[#e07a5f] cursor-pointer hover:bg-[#1c5240]"
+                      className="ml-1 w-11 h-11 rounded-lg text-[#d1a08e] cursor-pointer hover:bg-[#344c3c]"
                       aria-label="刪除副露"
                     >
                       ✕
@@ -503,42 +504,42 @@ export default function Home() {
           )}
 
           <div>
-            <div className="text-xs text-[#a8c9b8] mb-1.5">手牌（撳一張可移除）</div>
+            <div className="text-xs text-[#a6aea5] mb-1.5">手牌（撳一張可移除）</div>
             <div className="flex flex-wrap gap-1.5 min-h-11">
               {hand.map((t, i) => (
                 <TileChip key={i} t={t} onClick={() => setHand((h) => h.filter((_, k) => k !== i))} />
               ))}
-              {hand.length === 0 && <span className="text-xs text-[#6d9683] self-center">未入牌</span>}
+              {hand.length === 0 && <span className="text-xs text-[#a6aea5] self-center">未入牌</span>}
             </div>
           </div>
 
           <div>
-            <div className="text-xs text-[#a8c9b8] mb-1.5">食糊嗰張</div>
+            <div className="text-xs text-[#a6aea5] mb-1.5">食糊嗰張</div>
             {winTile != null ? (
               <TileChip t={winTile} gold onClick={() => setWinTile(null)} />
             ) : (
-              <span className="text-xs text-[#6d9683]">揀「食糊張」模式再撳牌</span>
+              <span className="text-xs text-[#a6aea5]">揀「食糊張」模式再撳牌</span>
             )}
           </div>
         </section>
 
-        {/* 入牌 */}
-        <section className="bg-[#185041]/60 rounded-xl p-3 border border-[#2c6350]/40">
-          <div className="grid grid-cols-6 gap-1.5 mb-3">
+        <section className="panel p-4">
+          <div className="section-kicker mb-4">02 · 入牌</div>
+          <div className="grid grid-cols-6 gap-1.5 mb-4" aria-label="入牌模式">
             {MODES.map(([m, label]) => (
               <button
                 key={m}
                 onClick={() => setMode(m)}
-                className={`py-2 rounded-lg text-xs font-medium cursor-pointer transition active:scale-95 ${
-                  mode === m ? 'bg-[#e8b93c] text-[#123f31]' : 'bg-[#1c5240] text-[#cfe6d8]'
+                aria-pressed={mode === m}
+                className={`control-button min-h-11 py-2 rounded-[10px] text-xs font-medium cursor-pointer ${
+                  mode === m ? 'control-active' : 'bg-[#344c3c]/70 text-[#cdd4ca] hover:bg-[#405a47]'
                 }`}
               >
                 {label}
               </button>
             ))}
           </div>
-          {/* 先揀花色 */}
-          <div className="grid grid-cols-4 gap-1.5 mb-3">
+          <div className="grid grid-cols-4 gap-1.5 mb-4" aria-label="牌類">
             {(
               [
                 ['tong', '筒子'],
@@ -550,15 +551,15 @@ export default function Home() {
               <button
                 key={key}
                 onClick={() => setSuitGroup(key)}
-                className={`py-2.5 rounded-lg text-sm font-medium cursor-pointer transition active:scale-95 ${
-                  suitGroup === key ? 'bg-[#e8b93c] text-[#123f31]' : 'bg-[#1c5240] text-[#cfe6d8]'
+                aria-pressed={suitGroup === key}
+                className={`control-button min-h-11 py-2.5 rounded-[10px] text-sm font-medium cursor-pointer ${
+                  suitGroup === key ? 'control-active' : 'bg-[#344c3c]/70 text-[#cdd4ca] hover:bg-[#405a47]'
                 }`}
               >
                 {label}
               </button>
             ))}
           </div>
-          {/* 數字鍵盤 */}
           <div className={`grid gap-2 ${suitGroup === 'zi' ? 'grid-cols-4' : 'grid-cols-3'}`}>
             {(suitGroup === 'tong'
               ? Array.from({ length: 9 }, (_, i) => i)
@@ -573,7 +574,7 @@ export default function Home() {
                 onClick={() => tapTile(t)}
                 disabled={mode !== 'win' && used[t] >= 4}
                 aria-label={tileName(t)}
-                className="flex items-center justify-center py-2 rounded-xl bg-[#0d3328]/60 border border-[#2c6350]/50 cursor-pointer active:scale-95 transition hover:bg-[#1c5240] disabled:opacity-25 disabled:cursor-not-allowed"
+                className="tile-button flex items-center justify-center min-h-[4.5rem] py-2 rounded-[10px] cursor-pointer disabled:opacity-25 disabled:cursor-not-allowed"
               >
                 <TileFace t={t} w={40} />
               </button>
@@ -581,15 +582,16 @@ export default function Home() {
           </div>
         </section>
 
-        {/* 狀態 */}
-        <section className="bg-[#185041]/60 rounded-xl p-3 border border-[#2c6350]/40 space-y-3">
+        <section className="panel p-4 space-y-4">
+          <div className="section-kicker">03 · 牌姿</div>
           <div className="flex gap-2">
             {([['自摸', true], ['出銃', false]] as [string, boolean][]).map(([label, v]) => (
               <button
                 key={label}
                 onClick={() => setZimo(v)}
-                className={`flex-1 py-2.5 rounded-lg text-sm font-medium cursor-pointer transition active:scale-95 ${
-                  zimo === v ? 'bg-[#e8b93c] text-[#123f31]' : 'bg-[#1c5240] text-[#cfe6d8]'
+                aria-pressed={zimo === v}
+                className={`control-button flex-1 min-h-11 py-2.5 rounded-[10px] text-sm font-medium cursor-pointer ${
+                  zimo === v ? 'control-active' : 'bg-[#344c3c]/70 text-[#cdd4ca] hover:bg-[#405a47]'
                 }`}
               >
                 {label}
@@ -597,8 +599,9 @@ export default function Home() {
             ))}
             <button
               onClick={() => setDealer((d) => !d)}
-              className={`flex-1 py-2.5 rounded-lg text-sm font-medium cursor-pointer transition active:scale-95 ${
-                dealer ? 'bg-[#e8b93c] text-[#123f31]' : 'bg-[#1c5240] text-[#cfe6d8]'
+              aria-pressed={dealer}
+              className={`control-button flex-1 min-h-11 py-2.5 rounded-[10px] text-sm font-medium cursor-pointer ${
+                dealer ? 'control-active' : 'bg-[#344c3c]/70 text-[#cdd4ca] hover:bg-[#405a47]'
               }`}
             >
               莊家{dealer ? ' ✓' : ''}
@@ -606,17 +609,19 @@ export default function Home() {
           </div>
           {dealer && (
             <div className="flex items-center gap-3">
-              <span className="text-xs text-[#a8c9b8]">冧莊次數 n（計 2n+1 番）</span>
+              <span className="text-xs text-[#a6aea5]">冧莊次數 n（計 2n+1 番）</span>
               <button
                 onClick={() => setDealerStreak((n) => Math.max(0, n - 1))}
-                className="w-9 h-9 rounded-lg bg-[#1c5240] cursor-pointer"
+                className="w-11 h-11 rounded-lg bg-[#344c3c] cursor-pointer"
+                aria-label="減少冧莊次數"
               >
                 −
               </button>
-              <span className="font-bold text-[#e8b93c]">{dealerStreak}</span>
+              <span className="font-bold text-[#82a488]">{dealerStreak}</span>
               <button
                 onClick={() => setDealerStreak((n) => n + 1)}
-                className="w-9 h-9 rounded-lg bg-[#1c5240] cursor-pointer"
+                className="w-11 h-11 rounded-lg bg-[#344c3c] cursor-pointer"
+                aria-label="增加冧莊次數"
               >
                 +
               </button>
@@ -629,14 +634,15 @@ export default function Home() {
             ] as [string, number, (n: number) => void][]
           ).map(([label, val, setter]) => (
             <div key={label} className="flex items-center gap-2">
-              <span className="text-xs text-[#a8c9b8] w-10">{label}</span>
+              <span className="text-xs text-[#a6aea5] w-10">{label}</span>
               <div className="grid grid-cols-4 gap-1.5 flex-1">
                 {WINDS.map((w, i) => (
                   <button
                     key={w}
                     onClick={() => setter(i)}
-                    className={`py-2 rounded-lg text-sm cursor-pointer transition active:scale-95 ${
-                      val === i ? 'bg-[#e8b93c] text-[#123f31] font-bold' : 'bg-[#1c5240] text-[#cfe6d8]'
+                    aria-pressed={val === i}
+                    className={`control-button min-h-11 py-2 rounded-[10px] text-sm cursor-pointer ${
+                      val === i ? 'control-active font-bold' : 'bg-[#344c3c]/70 text-[#cdd4ca] hover:bg-[#405a47]'
                     }`}
                   >
                     {w}
@@ -652,62 +658,69 @@ export default function Home() {
             ] as [string, number, (n: number) => void, number][]
           ).map(([label, val, setter, per]) => (
             <div key={label} className="flex items-center gap-2">
-              <span className="text-xs text-[#a8c9b8] w-20">
+              <span className="text-xs text-[#a6aea5] w-20">
                 {label}（每隻 {per} 番）
               </span>
               <button
                 onClick={() => setter(Math.max(0, val - 1))}
-                className="w-9 h-9 rounded-lg bg-[#1c5240] cursor-pointer"
+                className="w-11 h-11 rounded-lg bg-[#344c3c] cursor-pointer"
+                aria-label={`減少${label}`}
               >
                 −
               </button>
-              <span className="w-6 text-center font-bold text-[#e8b93c]">{val}</span>
+              <span className="w-6 text-center font-bold text-[#82a488]">{val}</span>
               <button
                 onClick={() => setter(Math.min(4, val + 1))}
-                className="w-9 h-9 rounded-lg bg-[#1c5240] cursor-pointer"
+                className="w-11 h-11 rounded-lg bg-[#344c3c] cursor-pointer"
+                aria-label={`增加${label}`}
               >
                 +
               </button>
-              <span className="text-xs text-[#6d9683] ml-1">兩個都 0 即無花</span>
+              <span className="text-xs text-[#a6aea5] ml-1">兩個都 0 即無花</span>
             </div>
           ))}
         </section>
 
-        {/* 自動計算結果 */}
-        <section className="bg-[#0d3328] rounded-xl p-3 border border-[#2c6350]/50">
-          <h2 className="text-sm font-bold text-[#a8c9b8] mb-2">自動判番</h2>
-          {!result.ok ? (
-            <p className="text-sm text-[#e8b93c]">{result.error}</p>
-          ) : (
-            <div className="space-y-1.5">
-              {autoItems.map((i) => (
-                <div key={i.id} className="flex items-baseline justify-between gap-2 text-sm">
-                  <span>
-                    {i.name}
-                    {i.note && <span className="block text-xs text-[#9dc0ae]">{i.note}</span>}
-                  </span>
-                  <span className="text-[#e8b93c] font-bold shrink-0">
-                    {i.fan} 番
-                    {isAutoFanCustomized(i.id, fanOverrides) && <span className="block text-xs text-right">自訂</span>}
-                  </span>
-                </div>
-              ))}
-              <div className="border-t border-[#2c6350]/60 pt-1.5 flex justify-between text-sm font-bold">
-                <span>自動小計</span>
-                <span className="text-[#e8b93c]">{autoTotal} 番</span>
+        <section className="score-sheet p-5 sm:p-6">
+          <div className="relative z-10">
+            <div className="flex items-start justify-between gap-4 mb-5">
+              <div>
+                <div className="text-[10px] font-bold tracking-[0.18em] text-[#82a488] mb-1">SCORE SHEET</div>
+                <h2 className="display-font text-xl">自動判番</h2>
+              </div>
+              <div className="text-right">
+                <div className="text-xs text-[#a6aea5] mb-1">自動小計</div>
+                <div className="score-number">{autoTotal}<span className="text-base ml-1 tracking-normal">番</span></div>
               </div>
             </div>
-          )}
-          <p className="text-xs text-[#6d9683] mt-2 leading-relaxed">
-            自動判常見牌型；時態（海底、槓上等）、叮、對碰假獨、嚦咕加番等請喺下面番表手動補加。重複或矛盾項目會停用；高階牌型會取代包含嘅細項。
-          </p>
+            {!result.ok ? (
+              <p className="text-sm font-medium text-[#82a488] border-t border-[#52665a]/40 pt-4">{result.error}</p>
+            ) : (
+              <div className="divide-y divide-[#52665a]/30 border-y border-[#52665a]/40">
+                {autoItems.map((i) => (
+                  <div key={i.id} className="flex items-baseline justify-between gap-3 py-2.5 text-sm">
+                    <span className="font-medium">
+                      {i.name}
+                      {i.note && <span className="block text-xs font-normal text-[#a6aea5] mt-0.5">{i.note}</span>}
+                    </span>
+                    <span className="text-[#82a488] font-bold shrink-0 tabular-nums">
+                      {i.fan} 番
+                      {isAutoFanCustomized(i.id, fanOverrides) && <span className="block text-[10px] text-right tracking-wider">自訂</span>}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+            <p className="text-xs text-[#a6aea5] mt-4 leading-relaxed max-w-xl">
+              自動判常見牌型；時態、叮、對碰假獨、嚦咕加番等請喺下面番表手動補加。重複或矛盾項目會停用，高階牌型會取代包含嘅細項。
+            </p>
+          </div>
         </section>
 
-        {/* 手動已加 */}
         {validManual.length > 0 && (
-          <section className="bg-[#185041]/60 rounded-xl p-3 border border-[#2c6350]/40 space-y-2">
-            <h2 className="text-sm font-bold text-[#a8c9b8]">手動補加（{manualTotal} 番）</h2>
-            <p className="text-xs text-[#9dc0ae]">高階牌型會自動取代已包含嘅細項，唔會重複計。</p>
+          <section className="panel p-4 space-y-2">
+            <h2 className="text-sm font-bold text-[#a6aea5]">手動補加（{manualTotal} 番）</h2>
+            <p className="text-xs text-[#a6aea5]">高階牌型會自動取代已包含嘅細項，唔會重複計。</p>
             {validManual.map((p) => {
               const item = itemMap.get(p.id)!;
               const dual = Array.isArray(item.fan);
@@ -721,15 +734,15 @@ export default function Home() {
                           prev.map((x) => (x.uid === p.uid ? { ...x, concealed: !x.concealed } : x))
                         )
                       }
-                      className="px-2 py-0.5 rounded-full text-xs cursor-pointer bg-[#1c5240] text-[#cfe6d8]"
+                      className="min-h-11 px-3 rounded-full text-xs cursor-pointer bg-[#344c3c] text-[#cdd4ca]"
                     >
                       {p.concealed ? '暗' : '明'}
                     </button>
                   )}
-                  <span className="text-[#e8b93c] font-bold">{fanValue(item, p.concealed, fanOverrides[p.id])} 番</span>
+                  <span className="text-[#82a488] font-bold">{fanValue(item, p.concealed, fanOverrides[p.id])} 番</span>
                   <button
                     onClick={() => setManual((prev) => prev.filter((x) => x.uid !== p.uid))}
-                    className="w-8 h-8 rounded-lg text-[#e07a5f] cursor-pointer hover:bg-[#1c5240]"
+                    className="w-11 h-11 rounded-lg text-[#d1a08e] cursor-pointer hover:bg-[#344c3c]"
                     aria-label={`移除 ${item.name}`}
                   >
                     ✕
@@ -740,14 +753,14 @@ export default function Home() {
           </section>
         )}
 
-        {/* 番表 */}
-        <section className="bg-[#185041]/60 rounded-xl border border-[#2c6350]/40 overflow-hidden">
+        <section className="panel overflow-hidden">
           <button
             onClick={() => setShowTable((v) => !v)}
-            className="w-full px-3 py-3 flex items-center justify-between cursor-pointer"
+            className="w-full min-h-11 px-3 py-3 flex items-center justify-between cursor-pointer"
+            aria-expanded={showTable}
           >
             <span className="text-sm font-bold">全部牌型番表（撳 + 手動補加）</span>
-            <span className="text-[#e8b93c]">{showTable ? '▲' : '▼'}</span>
+            <span className="text-[#82a488]">{showTable ? '▲' : '▼'}</span>
           </button>
           {showTable && (
             <div className="px-3 pb-3">
@@ -756,8 +769,8 @@ export default function Home() {
                   <button
                     key={c}
                     onClick={() => setActiveCat(c)}
-                    className={`shrink-0 px-3 py-2 rounded-full text-xs font-medium cursor-pointer transition ${
-                      activeCat === c ? 'bg-[#e8b93c] text-[#123f31]' : 'bg-[#1c5240] text-[#cfe6d8]'
+                    className={`shrink-0 min-h-11 px-3 py-2 rounded-full text-xs font-medium cursor-pointer transition ${
+                      activeCat === c ? 'bg-[#82a488] text-[#151a16]' : 'bg-[#344c3c] text-[#cdd4ca]'
                     }`}
                   >
                     {c}
@@ -770,24 +783,24 @@ export default function Home() {
                   const locked = item.fan === 0 && !item.repeatable;
                   const blockReason = locked ? null : manualBlockReason(item.id, input, autoItems, manualIds, item.repeatable);
                   return (
-                    <div key={item.id} className="flex items-center gap-2 bg-[#0d3328]/70 rounded-lg px-2.5 py-2">
+                    <div key={item.id} className="flex items-center gap-2 bg-[#1c2720]/70 rounded-lg px-2.5 py-2">
                       <div className="flex-1 min-w-0">
                         <span className="text-sm">{item.name}</span>
-                        <span className="text-[#e8b93c] text-xs font-bold ml-2">{fanLabel(item, fanOverrides[item.id])} 番</span>
-                        {item.note && <p className="text-xs text-[#9dc0ae] mt-0.5">{item.note}</p>}
-                        {blockReason && <p className="text-xs text-[#e7a58f] mt-0.5">{blockReason}</p>}
+                        <span className="text-[#82a488] text-xs font-bold ml-2">{fanLabel(item, fanOverrides[item.id])} 番</span>
+                        {item.note && <p className="text-xs text-[#a6aea5] mt-0.5">{item.note}</p>}
+                        {blockReason && <p className="text-xs text-[#d1a08e] mt-0.5">{blockReason}</p>}
                       </div>
                       {!locked && (
                         <>
-                          {cnt > 0 && <span className="text-xs text-[#e8b93c] font-bold">×{cnt}</span>}
+                          {cnt > 0 && <span className="text-xs text-[#82a488] font-bold">×{cnt}</span>}
                           <button
                             onClick={() => addManual(item)}
                             disabled={!!blockReason}
                             title={blockReason ?? `加入 ${item.name}`}
-                            className={`w-8 h-8 rounded-lg transition shrink-0 ${
+                            className={`w-11 h-11 rounded-lg transition shrink-0 ${
                               blockReason
-                                ? 'bg-[#173c30] text-[#5f8976] cursor-not-allowed'
-                                : 'bg-[#1c5240] cursor-pointer hover:bg-[#256a54] active:scale-95'
+                                ? 'bg-[#202a23] text-[#a6aea5] cursor-not-allowed'
+                                : 'bg-[#344c3c] cursor-pointer hover:bg-[#405a47] active:scale-95'
                             }`}
                             aria-label={`加入 ${item.name}`}
                           >
@@ -803,32 +816,31 @@ export default function Home() {
           )}
         </section>
 
-        {/* 現金獎 */}
         <section>
-          <h2 className="text-sm font-bold text-[#a8c9b8] px-1 mb-2">現金獎（底）</h2>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="section-kicker px-1 mb-3">04 · 現金獎（底）</div>
+          <div className="grid grid-cols-2 gap-2.5">
             {CASH.map((c) => {
               const cnt = cashCounts[c.id] || 0;
               return (
-                <div key={c.id} className="flex items-center justify-between bg-[#185041]/60 rounded-xl px-3 py-2 border border-[#2c6350]/40">
-                  <div className="min-w-0">
-                    <div className="text-sm truncate">{c.name}</div>
-                    <div className={`text-xs font-bold ${c.dai > 0 ? 'text-[#e8b93c]' : 'text-[#e07a5f]'}`}>
+                <div key={c.id} className="panel px-3 py-3 flex flex-col gap-2">
+                  <div className="flex items-start justify-between gap-2 min-h-10">
+                    <div className="text-sm font-medium leading-snug">{c.name}</div>
+                    <div className={`text-xs font-bold shrink-0 tabular-nums ${c.dai > 0 ? 'text-[#82a488]' : 'text-[#d1a08e]'}`}>
                       {c.dai > 0 ? '+' : ''}{c.dai} 底
                     </div>
                   </div>
-                  <div className="flex items-center gap-1.5 shrink-0 ml-2">
+                  <div className="flex items-center justify-between gap-1.5">
                     <button
                       onClick={() => setCashCounts((p) => ({ ...p, [c.id]: Math.max(0, (p[c.id] || 0) - 1) }))}
-                      className="w-8 h-8 rounded-lg bg-[#1c5240] cursor-pointer"
+                      className="control-button w-11 h-11 rounded-[10px] bg-[#344c3c]/80 cursor-pointer hover:bg-[#405a47]"
                       aria-label={`減少 ${c.name}`}
                     >
                       −
                     </button>
-                    <span className="w-5 text-center text-sm font-bold">{cnt}</span>
+                    <span className="min-w-6 text-center text-lg font-bold tabular-nums">{cnt}</span>
                     <button
                       onClick={() => setCashCounts((p) => ({ ...p, [c.id]: (p[c.id] || 0) + 1 }))}
-                      className="w-8 h-8 rounded-lg bg-[#1c5240] cursor-pointer"
+                      className="control-button w-11 h-11 rounded-[10px] bg-[#344c3c]/80 cursor-pointer hover:bg-[#405a47]"
                       aria-label={`增加 ${c.name}`}
                     >
                       +
@@ -848,22 +860,21 @@ export default function Home() {
         onSave={updateFanOverrides}
       />
 
-      {/* 底部總計 */}
-      <footer className="fixed bottom-0 left-0 right-0 z-20 bg-[#0d3328]/97 backdrop-blur border-t border-[#2c6350] px-4 py-3 pb-[calc(12px+env(safe-area-inset-bottom))]">
-        <div className="flex items-center gap-4">
+      <footer className="total-dock fixed bottom-0 left-0 right-0 z-20 px-4 py-3 pb-[calc(12px+env(safe-area-inset-bottom))]">
+        <div className="flex items-center gap-4 max-w-3xl mx-auto">
           <div>
-            <div className="text-xs text-[#a8c9b8]">總番數（自動 {autoTotal}＋手動 {manualTotal}）</div>
-            <div className="text-2xl font-black text-[#e8b93c] leading-tight">{grandTotal} 番</div>
+            <div className="text-[10px] font-semibold tracking-wide text-[#353630]/60">總番數 · 自動 {autoTotal}＋手動 {manualTotal}</div>
+            <div className="score-number text-3xl">{grandTotal}<span className="text-sm ml-1 tracking-normal">番</span></div>
           </div>
-          <div className="border-l border-[#2c6350] pl-4">
-            <div className="text-xs text-[#a8c9b8]">現金獎</div>
-            <div className={`text-lg font-bold leading-tight ${cashTotal > 0 ? 'text-[#7fd6a4]' : cashTotal < 0 ? 'text-[#e07a5f]' : ''}`}>
+          <div className="border-l border-[#353630]/15 pl-4">
+            <div className="text-[10px] font-semibold tracking-wide text-[#353630]/60">現金獎</div>
+            <div className={`text-xl font-bold leading-tight tabular-nums ${cashTotal > 0 ? 'text-[#344c3c]' : cashTotal < 0 ? 'text-[#82a488]' : ''}`}>
               {cashTotal > 0 ? '+' : ''}{cashTotal} 底
             </div>
           </div>
           <button
             onClick={clearAll}
-            className="ml-auto px-4 py-2.5 rounded-xl bg-[#1c5240] text-sm cursor-pointer hover:bg-[#256a54] active:scale-95 transition"
+            className="control-button ml-auto min-h-11 px-4 py-2.5 rounded-[10px] border border-[#353630]/20 bg-transparent text-sm cursor-pointer hover:bg-[#353630] hover:text-[#d8d5cb]"
           >
             清零
           </button>
