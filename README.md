@@ -1,34 +1,26 @@
 # 港式台牌計番器
 
-A mobile-first Hong Kong mahjong fan calculator built with React, TypeScript, Vite and Tailwind CSS.
+由用家原有 `hk-mahjong-calculator` 專案還原嘅手機優先港式台牌計番器。
 
-## Live website
+## 功能
 
-[Open 港式台牌計番器](https://mj1125.kimi.page)
+- 手牌、食糊張、碰、上、明槓同暗槓輸入
+- 自動牌型拆解、判番及不重複計算
+- 手動補加、矛盾提示、番表速查
+- 自訂固定番數及明暗番數
+- 現金獎底數計算
+- 可安裝到手機或桌面
 
-## Features
+自訂番數只儲存喺目前瀏覽器，唔會跨裝置同步；轉用新網域或清除瀏覽器資料後，需要重新設定。
 
-- Tile-button input with separate concealed hand, winning tile and exposed melds
-- Automatic fan detection with alternative hand decompositions
-- Exclusion and no-double-counting rules
-- Manual fan additions with duplicate and contradiction prevention
-- Editable fixed fan values, including separate open/concealed values
-- Browser-local persistence, individual reset and full default restoration
-- Full fan table and cash-award reference
-- Unit tests for the scoring engine and manual-addition rules
-
-Formula-based items such as dealer `2n+1` retain their formulas. Custom fan settings are stored only in the current browser; they do not sync between devices and are removed if browser data is cleared.
-
-## Run locally
+## 開發
 
 ```bash
 npm install
 npm run dev
 ```
 
-Open `http://localhost:3000`.
-
-## Checks
+## 檢查
 
 ```bash
 npm run check
@@ -36,6 +28,15 @@ npm test
 npm run build
 ```
 
-## Rules source
+計番引擎、番表、牌面圖像及規則測試沿用用家原有 repo；介面補上手機安全區、鍵盤操作及 PWA 支援。
 
-The default scoring rules are based on the user's uploaded `港式台牌番表Wfc.pdf`. The PDF itself and local environment files are not included in this repository.
+## 獨立部署
+
+呢個係純靜態網站，唔需要伺服器、資料庫或 Kimi 先可以運作。可以將呢個 GitHub repo 連接到 Cloudflare Pages、Netlify 或 Vercel，設定如下：
+
+- Framework preset：**Vite**
+- Build command：`npm run build`
+- Build output directory：`dist`
+- Root directory：留空或 `/`
+
+部署平台會提供一個獨立網址；之後每次推送更新到 `main`，平台都會自動重新建立網站。首次部署完成後，應開啟新網址測試入牌、判番、重新整理及手機顯示。

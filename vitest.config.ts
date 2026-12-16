@@ -1,19 +1,14 @@
-import { defineConfig } from "vitest/config";
-import path from "path";
-
-const templateRoot = path.resolve(import.meta.dirname);
+import path from 'path';
+import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
-  root: templateRoot,
   resolve: {
     alias: {
-      "@": path.resolve(templateRoot, "src"),
-      "@contracts": path.resolve(templateRoot, "contracts"),
-      "@assets": path.resolve(templateRoot, "attached_assets"),
+      '@': path.resolve(__dirname, './src'),
     },
   },
   test: {
-    environment: "node",
-    include: ["src/**/*.test.ts", "src/**/*.spec.ts"],
+    environment: 'node',
+    include: ['src/**/*.test.ts'],
   },
 });
