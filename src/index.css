@@ -4,77 +4,230 @@
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 240 10% 3.9%;
-    --card: 0 0% 100%;
-    --card-foreground: 240 10% 3.9%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 240 10% 3.9%;
-    --primary: 240 5.9% 10%;
-    --primary-foreground: 0 0% 98%;
-    --secondary: 240 4.8% 95.9%;
-    --secondary-foreground: 240 5.9% 10%;
-    --muted: 240 4.8% 95.9%;
-    --muted-foreground: 240 3.8% 46.1%;
-    --accent: 240 4.8% 95.9%;
-    --accent-foreground: 240 5.9% 10%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 240 5.9% 90%;
-    --input: 240 5.9% 90%;
-    --ring: 240 5.9% 10%;
+    --background: 120 7% 4%;
+    --foreground: 0 0% 95%;
+    --card: 140 18% 9%;
+    --card-foreground: 0 0% 95%;
+    --popover: 140 18% 9%;
+    --popover-foreground: 0 0% 95%;
+    --primary: 14 72% 51%;
+    --primary-foreground: 0 0% 95%;
+    --secondary: 140 39% 22%;
+    --secondary-foreground: 120 13% 88%;
+    --muted: 140 18% 14%;
+    --muted-foreground: 140 8% 68%;
+    --accent: 14 72% 51%;
+    --accent-foreground: 0 0% 95%;
+    --destructive: 14 72% 74%;
+    --destructive-foreground: 120 7% 4%;
+    --border: 140 25% 29%;
+    --input: 140 25% 29%;
+    --ring: 14 72% 51%;
     --radius: 0.625rem;
-    --sidebar-background: 0 0% 98%;
-    --sidebar-foreground: 240 5.3% 26.1%;
-    --sidebar-primary: 240 5.9% 10%;
-    --sidebar-primary-foreground: 0 0% 98%;
-    --sidebar-accent: 240 4.8% 95.9%;
-    --sidebar-accent-foreground: 240 5.9% 10%;
-    --sidebar-border: 220 13% 91%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
   }
 
-  .dark {
-    --background: 240 10% 3.9%;
-    --foreground: 0 0% 98%;
-    --card: 240 10% 3.9%;
-    --card-foreground: 0 0% 98%;
-    --popover: 240 10% 3.9%;
-    --popover-foreground: 0 0% 98%;
-    --primary: 0 0% 98%;
-    --primary-foreground: 240 5.9% 10%;
-    --secondary: 240 3.7% 15.9%;
-    --secondary-foreground: 0 0% 98%;
-    --muted: 240 3.7% 15.9%;
-    --muted-foreground: 240 5% 64.9%;
-    --accent: 240 3.7% 15.9%;
-    --accent-foreground: 0 0% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 240 3.7% 15.9%;
-    --input: 240 3.7% 15.9%;
-    --ring: 240 4.9% 83.9%;
-    --sidebar-background: 240 5.9% 10%;
-    --sidebar-foreground: 240 4.8% 95.9%;
-    --sidebar-primary: 224.3 76.3% 48%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 3.7% 15.9%;
-    --sidebar-accent-foreground: 240 4.8% 95.9%;
-    --sidebar-border: 240 3.7% 15.9%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
-  }
-}
-
-@layer base {
   * {
     @apply border-border;
   }
+
+  html {
+    background: #151a16;
+    color-scheme: dark;
+    scroll-behavior: smooth;
+  }
+
   body {
     @apply bg-background text-foreground;
+    margin: 0;
+    min-width: 320px;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "PingFang TC",
+      "Noto Sans TC", "Microsoft JhengHei", "Helvetica Neue", sans-serif;
+    line-height: 1.5;
+    -webkit-tap-highlight-color: transparent;
+    font-feature-settings: "tnum" 1, "cv02" 1;
   }
+
+  button,
+  input {
+    font: inherit;
+  }
+
+  button {
+    touch-action: manipulation;
+  }
+
   button:focus-visible,
   input:focus-visible {
-    outline: 2px solid #e8b93c;
-    outline-offset: 2px;
+    outline: 2px solid #82a488;
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background: #82a488;
+    color: #d8d5cb;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      scroll-behavior: auto !important;
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+    }
+  }
+}
+
+@layer components {
+  .app-shell {
+    background-color: #151a16;
+    background-image:
+      radial-gradient(circle at 12% -8%, rgba(34, 78, 55, 0.72), transparent 32rem),
+      radial-gradient(circle at 100% 32%, rgba(34, 78, 55, 0.2), transparent 28rem);
+  }
+
+  .display-font {
+    font-family: "Noto Serif TC", "Songti TC", "PingFang TC", "PMingLiU", serif;
+    font-weight: 700;
+    letter-spacing: 0.055em;
+  }
+
+  .brand-mark {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 3.25rem;
+    flex: none;
+    border: 1px solid rgba(241, 241, 241, 0.7);
+    border-radius: 7px;
+    background: #d8d5cb;
+    color: #344c3c;
+    box-shadow: 0 4px 0 #5f7865, 0 10px 24px rgba(0, 0, 0, 0.28);
+    font-family: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
+    font-size: 1.45rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .panel {
+    border: 1px solid rgba(54, 92, 70, 0.58);
+    border-radius: 10px;
+    background: rgba(26, 45, 35, 0.74);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.12);
+    backdrop-filter: blur(8px);
+  }
+
+  .section-kicker {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    color: #a6aea5;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    line-height: 1;
+  }
+
+  .section-kicker::before {
+    content: "";
+    width: 1.25rem;
+    height: 1px;
+    background: #82a488;
+  }
+
+  .control-button {
+    border: 1px solid transparent;
+    transition: background-color 180ms ease, border-color 180ms ease,
+      color 180ms ease, transform 120ms ease;
+  }
+
+  .control-button:active {
+    transform: translateY(1px);
+  }
+
+  .control-active {
+    background: #82a488;
+    color: #353630;
+    box-shadow: inset 0 0 0 1px rgba(241, 241, 241, 0.12);
+  }
+
+  .tile-button {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid rgba(54, 92, 70, 0.55);
+    background: rgba(10, 10, 10, 0.32);
+    box-shadow: inset 0 1px rgba(241, 241, 241, 0.025);
+    transition: border-color 180ms ease, background-color 180ms ease,
+      transform 120ms ease;
+  }
+
+  .tile-button:hover {
+    border-color: #82a488;
+    background: rgba(34, 78, 55, 0.65);
+  }
+
+  .tile-button:active {
+    transform: translateY(2px);
+  }
+
+  .score-sheet {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid rgba(82, 102, 90, 0.58);
+    border-radius: 10px;
+    background: #1c2720;
+    color: #d8d5cb;
+    box-shadow: 0 18px 45px rgba(0, 0, 0, 0.16);
+  }
+
+  .score-sheet::after {
+    content: "番";
+    position: absolute;
+    right: -0.25rem;
+    top: -2.6rem;
+    color: rgba(155, 112, 44, 0.09);
+    font-family: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
+    font-size: 10rem;
+    font-weight: 700;
+    line-height: 1;
+    pointer-events: none;
+  }
+
+  .score-number {
+    color: #365c46;
+    font-size: clamp(2rem, 7vw, 3rem);
+    font-weight: 800;
+    letter-spacing: -0.045em;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .score-sheet .score-number {
+    color: #82a488;
+  }
+
+  .total-dock {
+    border-top: 1px solid rgba(185, 182, 171, 0.7);
+    background: rgba(185, 182, 171, 0.96);
+    color: #353630;
+    box-shadow: 0 -16px 40px rgba(0, 0, 0, 0.28);
+    backdrop-filter: blur(12px);
+  }
+
+  .thin-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: #52665a transparent;
+  }
+
+  .thin-scroll::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  .thin-scroll::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    background: #52665a;
   }
 }
