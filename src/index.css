@@ -60,6 +60,7 @@
     --tile-hover-bg: rgba(34, 78, 55, 0.65);
     --score-bg: #1c2720;
     --score-number: #82a488;
+    --total-number: #365c46;
     --score-watermark: rgba(155, 112, 44, 0.09);
   }
 
@@ -118,7 +119,174 @@
     --tile-hover-bg: #333336;
     --score-bg: #1c1c1e;
     --score-number: #ff9f0a;
+    --total-number: #ff9f0a;
     --score-watermark: rgba(255, 159, 10, 0.09);
+  }
+
+  html[data-theme='ocean'] {
+    --background: 201 39% 10%;
+    --foreground: 0 0% 88%;
+    --card: 202 32% 15%;
+    --card-foreground: 0 0% 88%;
+    --popover: 202 32% 15%;
+    --popover-foreground: 0 0% 88%;
+    --primary: 200 100% 50%;
+    --primary-foreground: 201 39% 10%;
+    --secondary: 200 24% 23%;
+    --secondary-foreground: 0 0% 88%;
+    --muted: 202 32% 15%;
+    --muted-foreground: 200 12% 68%;
+    --border: 200 22% 34%;
+    --input: 200 22% 34%;
+    --ring: 200 100% 50%;
+
+    --bg: #101c24;
+    --text: #e0e0e0;
+    --muted-text: #a2b2ba;
+    --theme-accent: #00aaff;
+    --accent-hover: #55c3ff;
+    --accent-ink: #101c24;
+    --theme-border: #3c5664;
+    --surface: #182832;
+    --control: #28404e;
+    --control-hover: #365568;
+    --control-text: #e0e0e0;
+    --danger: #ff8a80;
+    --placeholder: #8fa6b2;
+    --disabled: #1e303b;
+    --overlay: rgba(5, 15, 21, 0.8);
+    --dock-muted: #a2b2ba;
+    --dock-border: #3c5664;
+    --dock-bg: rgba(24, 40, 50, 0.97);
+    --dock-text: #e0e0e0;
+    --cash-positive: #00aaff;
+    --cash-negative: #ff8a80;
+    --selection-text: #101c24;
+    --app-image: radial-gradient(circle at 12% -8%, rgba(0, 170, 255, 0.16), transparent 32rem);
+    --panel-bg: rgba(24, 40, 50, 0.94);
+    --panel-border: rgba(60, 86, 100, 0.75);
+    --brand-bg: #00aaff;
+    --brand-text: #101c24;
+    --brand-border: #00aaff;
+    --brand-shadow: #07547c;
+    --tile-bg: #14232c;
+    --tile-border: #3c5664;
+    --tile-hover-bg: #28404e;
+    --score-bg: #182832;
+    --score-number: #00aaff;
+    --total-number: #00aaff;
+    --score-watermark: rgba(0, 170, 255, 0.09);
+  }
+
+  html[data-theme='paper'] {
+    color-scheme: light;
+    --background: 30 36% 92%;
+    --foreground: 131 26% 19%;
+    --card: 29 31% 87%;
+    --card-foreground: 131 26% 19%;
+    --popover: 29 31% 87%;
+    --popover-foreground: 131 26% 19%;
+    --primary: 13 100% 39%;
+    --primary-foreground: 60 100% 93%;
+    --secondary: 29 25% 82%;
+    --secondary-foreground: 131 26% 19%;
+    --muted: 29 31% 87%;
+    --muted-foreground: 24 7% 38%;
+    --border: 29 19% 67%;
+    --input: 29 19% 67%;
+    --ring: 13 100% 39%;
+
+    --bg: #f3ece4;
+    --text: #253e29;
+    --muted-text: #665f58;
+    --theme-accent: #c72a00;
+    --accent-hover: #a32300;
+    --accent-ink: #fffcda;
+    --theme-border: #b8aa9d;
+    --surface: #eadfd2;
+    --control: #ddd0c2;
+    --control-hover: #cdbdad;
+    --control-text: #253e29;
+    --danger: #a32300;
+    --placeholder: #756c63;
+    --disabled: #e4d8cb;
+    --overlay: rgba(37, 62, 41, 0.35);
+    --dock-muted: #665f58;
+    --dock-border: #c9baaa;
+    --dock-bg: rgba(234, 223, 210, 0.97);
+    --dock-text: #253e29;
+    --cash-positive: #8a280e;
+    --cash-negative: #a32300;
+    --selection-text: #fffcda;
+    --app-image: radial-gradient(circle at 100% 20%, rgba(199, 42, 0, 0.06), transparent 28rem);
+    --panel-bg: rgba(243, 236, 228, 0.88);
+    --panel-border: rgba(184, 170, 157, 0.8);
+    --brand-bg: #253e29;
+    --brand-text: #f3ece4;
+    --brand-border: #253e29;
+    --brand-shadow: #c9baaa;
+    --tile-bg: #f8f3ed;
+    --tile-border: #c9baaa;
+    --tile-hover-bg: #eadfd2;
+    --score-bg: #eadfd2;
+    --score-number: #a32300;
+    --total-number: #a32300;
+    --score-watermark: rgba(167, 58, 31, 0.09);
+  }
+
+  html[data-theme='lavender'] {
+    --background: 285 12% 13%;
+    --foreground: 300 9% 91%;
+    --card: 300 10% 18%;
+    --card-foreground: 300 9% 91%;
+    --popover: 300 10% 18%;
+    --popover-foreground: 300 9% 91%;
+    --primary: 315 10% 73%;
+    --primary-foreground: 300 11% 10%;
+    --secondary: 300 8% 27%;
+    --secondary-foreground: 300 9% 91%;
+    --muted: 300 10% 18%;
+    --muted-foreground: 315 7% 68%;
+    --border: 300 7% 38%;
+    --input: 300 7% 38%;
+    --ring: 315 10% 73%;
+
+    --bg: #211c24;
+    --text: #eee8ed;
+    --muted-text: #b4aab3;
+    --theme-accent: #c4b5c0;
+    --accent-hover: #ded1db;
+    --accent-ink: #1a1a1a;
+    --theme-border: #655b66;
+    --surface: #2d2730;
+    --control: #443b47;
+    --control-hover: #584d5b;
+    --control-text: #eee8ed;
+    --danger: #f0a7b3;
+    --placeholder: #a89ba7;
+    --disabled: #342d37;
+    --overlay: rgba(20, 16, 22, 0.8);
+    --dock-muted: #b4aab3;
+    --dock-border: #655b66;
+    --dock-bg: rgba(45, 39, 48, 0.97);
+    --dock-text: #eee8ed;
+    --cash-positive: #c4b5c0;
+    --cash-negative: #f0a7b3;
+    --selection-text: #1a1a1a;
+    --app-image: radial-gradient(circle at 12% -8%, rgba(196, 181, 192, 0.13), transparent 32rem);
+    --panel-bg: rgba(45, 39, 48, 0.94);
+    --panel-border: rgba(101, 91, 102, 0.75);
+    --brand-bg: #c4b5c0;
+    --brand-text: #1a1a1a;
+    --brand-border: #c4b5c0;
+    --brand-shadow: #655b66;
+    --tile-bg: #27222a;
+    --tile-border: #655b66;
+    --tile-hover-bg: #443b47;
+    --score-bg: #2d2730;
+    --score-number: #c4b5c0;
+    --total-number: #c4b5c0;
+    --score-watermark: rgba(196, 181, 192, 0.09);
   }
 
   /* Keep the existing utility names while separating the accent from shadcn's token. */
@@ -218,27 +386,39 @@
   }
 
   .theme-switch {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
     padding: 0.25rem;
     border: 1px solid var(--panel-border);
     border-radius: 12px;
     background: var(--surface);
   }
 
-  .theme-switch-label {
-    padding-left: 0.5rem;
-    color: var(--muted-text);
-    font-size: 0.75rem;
-    font-weight: 600;
-  }
-
   .theme-switch-options {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.25rem;
-    flex: 1;
+  }
+
+  .theme-option {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+
+  .theme-preview {
+    display: grid;
+    place-items: center;
+    width: 1.25rem;
+    height: 1.25rem;
+    flex: none;
+    border: 1px solid var(--theme-border);
+    border-radius: 999px;
+  }
+
+  .theme-preview-dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 999px;
   }
 
   .panel {
@@ -326,7 +506,7 @@
   }
 
   .score-number {
-    color: #365c46;
+    color: var(--total-number);
     font-size: clamp(2rem, 7vw, 3rem);
     font-weight: 800;
     letter-spacing: -0.045em;
@@ -334,8 +514,7 @@
     font-variant-numeric: tabular-nums;
   }
 
-  .score-sheet .score-number,
-  html[data-theme='calculator'] .score-number {
+  .score-sheet .score-number {
     color: var(--score-number);
   }
 
