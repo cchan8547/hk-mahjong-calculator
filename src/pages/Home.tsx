@@ -16,13 +16,22 @@ import { applyManualOverrides, manualBlockReason } from '@/lib/manualRules';
 import TileFace from '@/components/TileFace';
 
 type Mode = 'hand' | 'win' | 'pong' | 'chow' | 'ming' | 'an';
-type Theme = 'classic' | 'calculator';
+type Theme = 'classic' | 'calculator' | 'ocean' | 'paper' | 'lavender';
+
+const THEMES: { id: Theme; label: string; background: string; accent: string }[] = [
+  { id: 'classic', label: '柔和綠', background: '#151a16', accent: '#82a488' },
+  { id: 'calculator', label: '黑橙', background: '#000000', accent: '#ff9f0a' },
+  { id: 'ocean', label: '深海藍', background: '#101c24', accent: '#00aaff' },
+  { id: 'paper', label: '暖米白', background: '#f3ece4', accent: '#c72a00' },
+  { id: 'lavender', label: '霧紫色', background: '#211c24', accent: '#c4b5c0' },
+];
 
 const THEME_STORAGE_KEY = 'hk-mahjong-theme-v1';
 
 function loadTheme(): Theme {
   try {
-    return window.localStorage.getItem(THEME_STORAGE_KEY) === 'calculator' ? 'calculator' : 'classic';
+    const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
+    return THEMES.some((theme) => theme.id === saved) ? saved as Theme : 'classic';
   } catch {
     return 'classic';
   }
@@ -355,12 +364,10 @@ export default function Home() {
   const [theme, setTheme] = useState<Theme>(loadTheme);
 
   useEffect(() => {
+    const themeColor = THEMES.find((item) => item.id === theme)?.background ?? '#151a16';
     document.documentElement.dataset.theme = theme;
-    document.documentElement.style.backgroundColor = theme === 'calculator' ? '#000000' : '#151a16';
-    document.querySelector('meta[name="theme-color"]')?.setAttribute(
-      'content',
-      theme === 'calculator' ? '#000000' : '#151a16',
-    );
+    document.documentElement.style.backgroundColor = themeColor;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', themeColor);
     try {
       window.localStorage.setItem(THEME_STORAGE_KEY, theme);
     } catch {
@@ -475,29 +482,6 @@ export default function Home() {
           >
             設定{customFanCount > 0 ? ` · ${customFanCount}` : ''}
           </button>
-        </div>
-        <div className="theme-switch mt-4 max-w-3xl mx-auto" role="group" aria-label="選擇外觀主題">
-          <span className="theme-switch-label">外觀</span>
-          <div className="theme-switch-options">
-            <button
-              onClick={() => setTheme('classic')}
-              aria-pressed={theme === 'classic'}
-              className={`control-button min-h-11 flex-1 rounded-lg px-4 text-sm cursor-pointer ${
-                theme === 'classic' ? 'control-active font-bold' : 'text-[var(--control-text)] hover:bg-[var(--control)]'
-              }`}
-            >
-              柔和綠
-            </button>
-            <button
-              onClick={() => setTheme('calculator')}
-              aria-pressed={theme === 'calculator'}
-              className={`control-button min-h-11 flex-1 rounded-lg px-4 text-sm cursor-pointer ${
-                theme === 'calculator' ? 'control-active font-bold' : 'text-[var(--control-text)] hover:bg-[var(--control)]'
-              }`}
-            >
-              黑橙
-            </button>
-          </div>
         </div>
       </header>
 
@@ -898,6 +882,36 @@ export default function Home() {
                 </div>
               );
             })}
+          </div>
+        </section>
+
+        <section className="panel p-4" aria-labelledby="theme-picker-title">
+          <h2 id="theme-picker-title" className="text-sm font-bold">外觀主題</h2>
+          <p className="text-xs text-[var(--muted-text)] mt-1">五款配色，選擇會自動保存。</p>
+          <div className="theme-switch mt-4" role="group" aria-label="選擇外觀主題">
+            <div className="theme-switch-options">
+              {THEMES.map((item, index) => (
+                <button
+                  key={item.id}
+                  onClick={() => setTheme(item.id)}
+                  aria-pressed={theme === item.id}
+                  className={`theme-option control-button min-h-11 rounded-lg px-3 text-sm cursor-pointer ${
+                    index === THEMES.length - 1 ? 'col-span-2' : ''
+                  } ${
+                    theme === item.id ? 'control-active font-bold' : 'text-[var(--control-text)] hover:bg-[var(--control)]'
+                  }`}
+                >
+                  <span
+                    className="theme-preview"
+                    style={{ backgroundColor: item.background }}
+                    aria-hidden="true"
+                  >
+                    <span className="theme-preview-dot" style={{ backgroundColor: item.accent }} />
+                  </span>
+                  {item.label}
+                </button>
+              ))}
+            </div>
           </div>
         </section>
       </main>
