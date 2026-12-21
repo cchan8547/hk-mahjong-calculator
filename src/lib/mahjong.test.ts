@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { FANS, fanValue, normalizeFanOverrides } from '@/data/fans';
-import { calculateFan, type HandInput, type Tile } from './mahjong';
+import { calculateFan, previewWaits, type HandInput, type Tile } from './mahjong';
 
 const T = (s: 't' | 's' | 'w', n: number): Tile =>
   (s === 't' ? 0 : s === 's' ? 9 : 18) + n - 1;
@@ -356,5 +356,199 @@ describe('港式台牌判番', () => {
       zimo: 1.5,
       zlong: [10, 'bad'],
     })).toEqual({ dasanfeng: 60, yibg: [7, 16] });
+  });
+
+  it('三色三步高：支援筒、萬、索等全部 6 種花色順序', () => {
+    // 123筒、234萬、345索、567索、678萬 + 99筒眼，食 9筒
+    const hand = [
+      T('t', 1), T('t', 2), T('t', 3),
+      T('w', 2), T('w', 3), T('w', 4),
+      T('s', 3), T('s', 4), T('s', 5),
+      T('s', 5), T('s', 6), T('s', 7),
+      T('w', 6), T('w', 7), T('w', 8),
+      T('t', 9),
+    ];
+    const r = calculateFan(base(hand, T('t', 9), { zimo: true, dealer: true, dealerStreak: 1, zhengFlowers: 1 }));
+    expect(r.ok).toBe(true);
+    expect(r.items.find((i) => i.id === 'ssbg3')?.fan).toBe(15); // 全暗三色三步高 15
+    const rExposed = calculateFan(
+      base(
+        [
+          T('w', 2), T('w', 3), T('w', 4),
+          T('s', 3), T('s', 4), T('s', 5),
+          T('s', 5), T('s', 6), T('s', 7),
+          T('w', 6), T('w', 7), T('w', 8),
+          T('t', 9),
+        ],
+        T('t', 9),
+        {
+          zimo: true,
+          dealer: true,
+          dealerStreak: 1,
+          zhengFlowers: 1,
+          melds: [{ type: 'chow', tiles: [T('t', 1), T('t', 2), T('t', 3)] }],
+        }
+      )
+    );
+    expect(rExposed.ok).toBe(true);
+    expect(rExposed.items.find((i) => i.id === 'ssbg3')?.fan).toBe(10);
+  });
+
+  it('十三么（17 張）：支援配 123 順子、番子刻子及十三飛判定', () => {
+    // 13 么九番子 + 1筒做眼 + 123萬順子（食 3萬 -> 一般十三么 100 番）
+    const handWith123 = [
+      T('t', 1), T('t', 9), T('s', 1), T('s', 9), T('w', 1), T('w', 9),
+      DONG, NAN, 29, 30, ZHONG, FA, BAI,
+      T('t', 1),
+      T('w', 1), T('w', 2),
+    ];
+    const r1 = calculateFan(base(handWith123, T('w', 3)));
+    expect(r1.ok).toBe(true);
+    expect(r1.items.find((i) => i.id === 'shisanyao')?.fan).toBe(100);
+
+    // 13 么九番子 + 123萬已完成 + 食發財成眼 -> 十三飛 120 番
+    const hand13Way = [
+      T('t', 1), T('t', 9), T('s', 1), T('s', 9), T('w', 1), T('w', 9),
+      DONG, NAN, 29, 30, ZHONG, FA, BAI,
+      T('w', 1), T('w', 2), T('w', 3),
+    ];
+    const r2 = calculateFan(base(hand13Way, FA));
+    expect(r2.ok).toBe(true);
+    expect(r2.items.find((i) => i.id === 'shisanyao')?.fan).toBe(120);
+
+    // 13 么九番子 + 1筒眼 + 東東東刻子
+    const handHonorTri = [
+      T('t', 1), T('t', 9), T('s', 1), T('s', 9), T('w', 1), T('w', 9),
+      DONG, NAN, 29, 30, ZHONG, FA, BAI,
+      T('t', 1),
+      DONG, DONG,
+    ];
+    const r3 = calculateFan(base(handHonorTri, DONG));
+    expect(r3.ok).toBe(true);
+    expect(r3.items.some((i) => i.id === 'shisanyao')).toBe(true);
+  });
+
+  it('字一色：唔會誤觸混么九，並保留坎坎胡／對對糊', () => {
+    const hand = [
+      DONG, DONG, DONG,
+      NAN, NAN, NAN,
+      29, 29, 29,
+      ZHONG, ZHONG, ZHONG,
+      FA, FA, FA,
+      BAI,
+    ];
+    const r = calculateFan(base(hand, BAI));
+    expect(r.ok).toBe(true);
+    expect(r.items.some((i) => i.id === 'ziyise')).toBe(true);
+    expect(r.items.some((i) => i.id === 'kkh')).toBe(true);
+    expect(r.items.some((i) => i.id === 'hunyy')).toBe(false);
+  });
+
+  it('三色五步高唔會因對眼係第三門花色而誤判；一色三步高唔受第四組明順降級', () => {
+    // 五組順子只有筒、索兩門，對眼係 99萬 -> 唔可以計三色五步高
+    const handFalse5 = [
+      T('t', 1), T('t', 2), T('t', 3),
+      T('t', 2), T('t', 3), T('t', 4),
+      T('s', 3), T('s', 4), T('s', 5),
+      T('s', 4), T('s', 5), T('s', 6),
+      T('s', 5), T('s', 6), T('s', 7),
+      T('w', 9),
+    ];
+    const rFalse = calculateFan(base(handFalse5, T('w', 9)));
+    expect(rFalse.items.some((i) => i.id === 'sswbg')).toBe(false);
+
+    // 暗牌 123、234、345筒 + 明上 789筒 + 東刻 + 中眼 -> 一色三步高仍計暗 20 番
+    const handYssbg = [
+      T('t', 1), T('t', 2), T('t', 3),
+      T('t', 2), T('t', 3), T('t', 4),
+      T('t', 3), T('t', 4), T('t', 5),
+      DONG, DONG, DONG,
+      ZHONG,
+    ];
+    const rYssbg = calculateFan(
+      base(handYssbg, ZHONG, {
+        melds: [{ type: 'chow', tiles: [T('t', 7), T('t', 8), T('t', 9)] }],
+      })
+    );
+    expect(rYssbg.items.find((i) => i.id === 'yssbg0')?.fan).toBe(20);
+  });
+
+  it('獨獨真・唯一聽牌判定：22345 叫二五唔計獨獨，純卡窿 13 食 2 計獨獨', () => {
+    // 2345筒 (叫 2, 5筒) + 789索 + 123萬 + 789萬 + 東刻，食 2筒 -> 唔係獨獨
+    const multiWaitHand = [
+      T('t', 2), T('t', 3), T('t', 4), T('t', 5),
+      T('s', 7), T('s', 8), T('s', 9),
+      T('w', 1), T('w', 2), T('w', 3),
+      T('w', 7), T('w', 8), T('w', 9),
+      DONG, DONG, DONG,
+    ];
+    const rMulti = calculateFan(base(multiWaitHand, T('t', 2)));
+    expect(rMulti.ok).toBe(true);
+    expect(rMulti.items.some((i) => i.id === 'dudu')).toBe(false);
+
+    // 純卡窿：13筒 + 789索 + 123萬 + 789萬 + 東刻 + 中中眼，食 2筒 -> 唯一叫 2筒，計獨獨 2 番
+    const closedWaitHand = [
+      T('t', 1), T('t', 3),
+      T('s', 7), T('s', 8), T('s', 9),
+      T('w', 1), T('w', 2), T('w', 3),
+      T('w', 7), T('w', 8), T('w', 9),
+      DONG, DONG, DONG,
+      ZHONG, ZHONG,
+    ];
+    const rClosed = calculateFan(base(closedWaitHand, T('t', 2)));
+    expect(rClosed.ok).toBe(true);
+    expect(rClosed.items.find((i) => i.id === 'dudu')?.fan).toBe(2);
+  });
+
+  it('十六不搭與十六飛、五門齊與大七門齊、雞糊與鴨胡、聽牌預覽', () => {
+    // 十六飛：1,4,7筒 + 2,5,8索 + 3,6,9萬 + 東南西北中發白（16張全不搭），食白板成眼 -> 60 + 雜龍 20
+    const shiliu16 = [
+      T('t', 1), T('t', 4), T('t', 7),
+      T('s', 2), T('s', 5), T('s', 8),
+      T('w', 3), T('w', 6), T('w', 9),
+      DONG, NAN, 29, 30, ZHONG, FA, BAI,
+    ];
+    const rShiliu = calculateFan(base(shiliu16, BAI));
+    expect(rShiliu.ok).toBe(true);
+    expect(rShiliu.items.find((i) => i.id === 'shiliu')?.fan).toBe(60);
+    expect(rShiliu.items.find((i) => i.id === 'shiliu_zlong')?.fan).toBe(20);
+
+    // 大七門齊：123筒 + 456索 + 234萬 + 東刻 + 中刻 + 99筒眼，兼有四季及四君子花
+    const sevenGatesHand = [
+      T('t', 1), T('t', 2), T('t', 3),
+      T('s', 4), T('s', 5), T('s', 6),
+      T('w', 2), T('w', 3), T('w', 4),
+      DONG, DONG, DONG,
+      ZHONG, ZHONG, ZHONG,
+      T('t', 9),
+    ];
+    const rSeven = calculateFan(
+      base(sevenGatesHand, T('t', 9), { zhengFlowers: 1, lanFlowers: 1, hasBothFlowerSeries: true })
+    );
+    expect(rSeven.items.find((i) => i.id === 'qimenqi')?.fan).toBe(20);
+
+    // 雞糊（大雞 30）與鴨胡（15）：碰 222筒、上 456索，手牌 789索 234萬 67萬 + 中中眼（叫 5, 8萬兩扉）
+    const jihuHand = [
+      T('s', 7), T('s', 8), T('s', 9),
+      T('w', 2), T('w', 3), T('w', 4),
+      T('w', 6), T('w', 7),
+      ZHONG, ZHONG,
+    ];
+    const jihuMelds = [
+      { type: 'pong' as const, tiles: [T('t', 2), T('t', 2), T('t', 2)] },
+      { type: 'chow' as const, tiles: [T('s', 4), T('s', 5), T('s', 6)] },
+    ];
+    const rJihu = calculateFan(base(jihuHand, T('w', 5), { melds: jihuMelds, zimo: false }));
+    expect(rJihu.items.find((i) => i.id === 'jihu')?.fan).toBe(30);
+
+    const rYahu = calculateFan(base(jihuHand, T('w', 5), { melds: jihuMelds, zimo: true }));
+    expect(rYahu.items.find((i) => i.id === 'yahu')?.fan).toBe(15);
+    expect(rYahu.items.some((i) => i.id === 'zimo')).toBe(false);
+
+    // 16 張聽牌預覽
+    const { winTile: _w, ...withoutWin } = base(jihuHand, T('w', 5), { melds: jihuMelds });
+    void _w;
+    const waits = previewWaits(withoutWin);
+    expect(waits.map((w) => w.tile)).toEqual([T('w', 5), T('w', 8)]);
   });
 });

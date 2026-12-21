@@ -27,12 +27,12 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,svg,woff2}'],
+        globPatterns: ['**/*.{js,css,html,svg,webmanifest,woff2}'],
         navigateFallback: null,
         runtimeCaching: [
           {
             urlPattern: ({ request }) => request.mode === 'navigate',
-            handler: 'NetworkOnly',
+            handler: 'NetworkFirst',
           },
         ],
       },

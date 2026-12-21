@@ -10,6 +10,7 @@ export interface FanItem {
   name: string;
   fan: FanValue;
   note?: string;
+  dualLabels?: [string, string];
   // 可重複疊加（如 槓上槓自摸 20/40/80/160、混帶X 疊加）
   repeatable?: boolean;
 }
@@ -61,13 +62,13 @@ export const FANS: FanItem[] = [
   { id: 'quanqiuren', cat: '狀態類', name: '全求人', fan: 30, note: '全副落地獨獨出銃食糊' },
   { id: 'ypshuang', cat: '狀態類', name: '一炮雙響', fan: 5 },
   { id: 'ypsan', cat: '狀態類', name: '一炮三響', fan: 10 },
-  { id: 'jstianhua', cat: '狀態類', name: '錦上添花', fan: 0, note: '一炮雙/三響情況下自摸踢半：5 或 10' },
+  { id: 'jstianhua', cat: '狀態類', name: '錦上添花', fan: [5, 10], dualLabels: ['雙響', '三響'], note: '一炮雙響 5／一炮三響 10（自摸踢半）' },
   // 時態類
   { id: 'gangshang', cat: '時態類', name: '槓上自摸', fan: 5, note: '不另計自摸' },
   { id: 'qianggang', cat: '時態類', name: '搶槓', fan: 5, note: '明槓出銃者全包' },
   { id: 'gsgzimo', cat: '時態類', name: '槓上槓自摸', fan: 20, note: '20/40/80/160，從槓兩次起計', repeatable: true },
   { id: 'qggs', cat: '時態類', name: '搶槓上槓', fan: 30 },
-  { id: 'huashang', cat: '時態類', name: '花上自摸', fan: 0, note: '2n+1，n 由 1 起計' },
+  { id: 'huashang', cat: '時態類', name: '花上自摸', fan: 3, note: '2n+1（1 花 3 番，每多加一次 +2 番）', repeatable: true },
   { id: 'hunhuagang', cat: '時態類', name: '混花槓自摸', fan: 10, note: '10/20/40/70/100/140', repeatable: true },
   { id: 'haidi', cat: '時態類', name: '海底撈月', fan: 5 },
   { id: 'hedi', cat: '時態類', name: '河底撈魚', fan: 5 },
@@ -160,13 +161,13 @@ export const FANS: FanItem[] = [
   { id: 'quandaiX', cat: '么牌數字類', name: '全帶X（滿庭芳）', fan: 100 },
   // 組合類
   { id: 'queyimen', cat: '組合類', name: '缺一門', fan: 5 },
-  { id: 'wumenqi', cat: '組合類', name: '五門齊', fan: 0, note: '10／大五門齊 15' },
-  { id: 'qimenqi', cat: '組合類', name: '七門齊', fan: 0, note: '15／大七門齊 20' },
+  { id: 'wumenqi', cat: '組合類', name: '五門齊', fan: [10, 15], dualLabels: ['小', '大'], note: '小五門齊 10／大五門齊 15' },
+  { id: 'qimenqi', cat: '組合類', name: '七門齊', fan: [15, 20], dualLabels: ['小', '大'], note: '小七門齊 15／大七門齊 20' },
   { id: 'hunyise', cat: '組合類', name: '混一色', fan: 40 },
   { id: 'qingyise', cat: '組合類', name: '清一色', fan: 100 },
   { id: 'jihu', cat: '組合類', name: '雞糊（大雞）', fan: 30, note: '須番子眼、副露1-4次、叫兩扉' },
   { id: 'yahu', cat: '組合類', name: '鴨胡', fan: 15, note: '自摸雞糊' },
-  { id: 'ligu', cat: '組合類', name: '嚦咕嚦咕', fan: 0, note: '八對子 50／八飛 60' },
+  { id: 'ligu', cat: '組合類', name: '嚦咕嚦咕', fan: [50, 60], dualLabels: ['八對', '八飛'], note: '八對子 50／八飛 60' },
   { id: 'sanld', cat: '組合類', name: '三連對', fan: 5 },
   { id: 'sild', cat: '組合類', name: '四連對', fan: 10 },
   { id: 'wuld', cat: '組合類', name: '五連對', fan: 20 },
@@ -176,7 +177,7 @@ export const FANS: FanItem[] = [
   { id: 'setongdui', cat: '組合類', name: '三色同對', fan: 10 },
   { id: 'sanyuanlg', cat: '組合類', name: '三元嚦咕', fan: 20 },
   { id: 'sixilg', cat: '組合類', name: '四喜嚦咕', fan: 30 },
-  { id: 'shiliu', cat: '組合類', name: '十六不搭', fan: 0, note: '50；十六飛 60；雜龍另加 20' },
+  { id: 'shiliu', cat: '組合類', name: '十六不搭', fan: [50, 60], dualLabels: ['一般', '十六飛'], note: '50；十六飛 60；不搭雜龍另加 20' },
   { id: 'xydayuwu', cat: '組合類', name: '小／大於五', fan: 50 },
   { id: 'hunxd', cat: '組合類', name: '混大／細', fan: 10 },
   { id: 'ershu', cat: '組合類', name: '二數', fan: 100 },
@@ -188,7 +189,7 @@ export const FANS: FanItem[] = [
   { id: 'quanjiangyan', cat: '組合類', name: '全將眼', fan: 80 },
   { id: 'hunjiangyan', cat: '組合類', name: '混將眼', fan: 15 },
   { id: 'quanzimei', cat: '組合類', name: '全姊妹', fan: 30 },
-  { id: 'shisanyao', cat: '組合類', name: '十三么', fan: 0, note: '100／十三飛 120' },
+  { id: 'shisanyao', cat: '組合類', name: '十三么', fan: [100, 120], dualLabels: ['一般', '十三飛'], note: '100／十三飛 120' },
 ];
 
 export const CASH: CashItem[] = [
@@ -250,6 +251,7 @@ const AUTO_PATTERNS: Record<string, RegExp> = {
   sanyuan: /^sy\d+$/,
   xydayuwu: /^(xiaoyuwu|dayuwu)$/,
   hunxd: /^(hunxiao|hunda)$/,
+  setongdui: /^setongdui\d*$/,
 };
 
 export function covers(manualId: string, autoId: string): boolean {

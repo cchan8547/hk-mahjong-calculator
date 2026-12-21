@@ -1,5 +1,5 @@
 import { covers, FANS } from '@/data/fans';
-import type { FanResult, HandInput } from './mahjong';
+import { findWaitingTiles, type FanResult, type HandInput } from './mahjong';
 
 function nameOf(id: string): string {
   return FANS.find((f) => f.id === id)?.name ?? id;
@@ -7,6 +7,7 @@ function nameOf(id: string): string {
 
 // 同一事件只可以揀一個；唔包括番表明言可以另計嘅組合。
 const EXCLUSIVE_GROUPS: string[][] = [
+  ['dudu', 'jiadu', 'duipeng'],
   ['tianding', 'diding'],
   ['quanqiuren', 'banqiuren'],
   ['ypshuang', 'ypsan'],
@@ -15,20 +16,27 @@ const EXCLUSIVE_GROUPS: string[][] = [
   ['tianhu', 'dihu', 'renhu'],
   ['jihu', 'yahu'],
   ['qingyise', 'hunyise', 'ziyise'],
-  ['pinghu', 'wzfdph', 'ddh', 'kkh'],
+  ['pinghu', 'wzfdph', 'ddh', 'kkh', 'shisanyao', 'ligu', 'shiliu'],
   ['shuangaike', 'sanaike', 'siake', 'wuaike'],
   ['ergang', 'sangang', 'sigang', 'wugang'],
+  ['wugang', 'nali'],
   ['yibg', 'sanbg', 'sibg', 'shuangbg'],
   ['gangshang', 'gsgzimo', 'huashang', 'hunhuagang'],
   ['hunquandai', 'chunquandai', 'hunyy', 'qingyy'],
   ['quandaiX', 'hundaiX'],
-  ['ershu', 'sanshu'],
+  ['ershu', 'sanshu', 'quanjiangyan'],
   ['quandanshu', 'quanshuangshu'],
   ['hundanshu', 'hunshuangshu'],
   ['quanjiangyan', 'hunjiangyan'],
   ['xydayuwu', 'hunxd'],
   ['xiaosanyuan', 'dasanyuan'],
   ['xiaosanfeng', 'dasanfeng', 'xiaosixi', 'dasixi'],
+  ['wumenqi', 'qimenqi'],
+  ['sanld', 'sild', 'wuld', 'liuld', 'qild', 'ttlg'],
+  ['shuanglianke', 'xsslk', 'dsslk', 'xsslk4', 'dsslk4', 'xwlk5', 'dwlk5', 'liulk'],
+  ['xszlk', 'dszlk', 'xszlk4', 'dszlk4', 'xwzlk5', 'dwzlk5', 'liuzlk'],
+  ['shuangtongke', 'xsstke', 'dsstke', 'quanxiongdi'],
+  ['zlong', 'qinglong'],
 ];
 
 // 左邊成立時，右邊唔可以重複另計。手動高階牌型可以取代自動低階牌型。
@@ -40,6 +48,10 @@ const INCLUDES: Record<string, string[]> = {
   huashang: ['zimo'],
   hunhuagang: ['zimo'],
   yahu: ['zimo', 'jihu'],
+  dahuahu: ['zhenghua', 'lanhua'],
+  qimenqi: ['wumenqi'],
+  sanwbg: ['sansbg'],
+  yswbg: ['yssbg'],
   wuzihua: ['wuzi', 'wuhua'],
   wzfdph: ['pinghu', 'wuzihua', 'wuzi', 'wuhua'],
   duanyao: ['wuzi'],
@@ -48,7 +60,7 @@ const INCLUDES: Record<string, string[]> = {
   hundaiX: ['wuzi'],
   quandaiX: ['wuzi'],
   kkh: ['ddh'],
-  wuaike: ['ddh', 'kkh', 'siake', 'sanaike', 'shuangaike'],
+  wuaike: ['ddh', 'siake', 'sanaike', 'shuangaike'],
   hunyy: ['ddh', 'kkh', 'hunquandai'],
   qingyy: ['ddh', 'kkh', 'wuzi', 'xsstke', 'dsstke', 'chunquandai'],
   nali: ['ddh'],
@@ -64,6 +76,7 @@ const INCLUDES: Record<string, string[]> = {
   sigang: ['siake', 'gang'],
   wugang: ['wuaike', 'sigang', 'gang'],
   sanetongshun: ['xixiangfeng', 'yibg', 'shuangbg', 'sanbg', 'sibg'],
+  ershu: ['quanjiangyan', 'sanshu'],
   quanjiangyan: ['sanshu'],
   quanxiongdi: ['shuangtongke', 'xsstke', 'dsstke'],
   quanzimei: ['shuanglianke', 'xsslk', 'dsslk', 'xsslk4', 'dsslk4', 'xwlk5', 'dwlk5'],
@@ -93,10 +106,17 @@ function stateReason(candidate: string, input: HandInput): string | null {
     return '有碰／上／明槓，唔符合門清或起手叮';
   if (gangCount > 0 && ['kkh', 'renhu'].includes(candidate)) return '有槓牌，唔符合呢個牌型';
 
-  const zimoOnly = ['zimo', 'mqymb', 'banqiuren', 'gangshang', 'gsgzimo', 'huashang', 'hunhuagang', 'haidi', 'yahu', 'tianhu'];
+  const zimoOnly = ['zimo', 'mqymb', 'banqiuren', 'gangshang', 'gsgzimo', 'huashang', 'hunhuagang', 'haidi', 'yahu', 'tianhu', 'jstianhua'];
   const discardOnly = ['quanqiuren', 'shiding', 'qianggang', 'qggs', 'hedi', 'ypshuang', 'ypsan', 'dihu', 'jihu'];
   if (!input.zimo && zimoOnly.includes(candidate)) return '呢項要自摸，而家設定係出銃';
   if (input.zimo && discardOnly.includes(candidate)) return '呢項要出銃，而家設定係自摸';
+
+  if (candidate === 'nali' && gangCount < 5) return '廿二羅漢要有五組槓（共 22 張牌）';
+
+  if (input.winTile != null && all.length === 17 + gangCount && candidate === 'dudu') {
+    const waits = findWaitingTiles(input.hand, input.melds);
+    if (waits.length > 1) return '呢手牌叫多過一隻牌，唔屬於獨獨';
+  }
 
   if (['quanqiuren', 'banqiuren'].includes(candidate) && exposedCount !== 5)
     return '全／半求人要先有五組副露，再單釣食糊';
@@ -166,6 +186,10 @@ export function manualBlockReason(
 
   const activeAuto = autoToManualIds(autoItems);
   const active = [...new Set([...activeAuto, ...manualIds])];
+  const liguOnly = ['sanld', 'sild', 'wuld', 'liuld', 'qild', 'ttlg', 'setongdui', 'sanyuanlg', 'sixilg'];
+  if (liguOnly.includes(candidate) && !active.includes('ligu')) {
+    return '呢項只適用於嚦咕嚦咕牌型';
+  }
   for (const group of EXCLUSIVE_GROUPS) {
     if (!group.includes(candidate)) continue;
     const conflict = group.find((id) => id !== candidate && active.includes(id));

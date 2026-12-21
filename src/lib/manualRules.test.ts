@@ -74,4 +74,20 @@ describe('手動補加防重複及矛盾規則', () => {
     expect(manualBlockReason('sanyuan', baseInput, [auto('dasanyuan', 60)], [])).toContain('已經包含');
     expect(manualBlockReason('ddh', baseInput, [auto('kkh', 120)], [])).toContain('唔可以同時計');
   });
+
+  it('獨獨、假獨、對碰嚴格互斥；非嚦咕牌型唔可以亂加嚦咕連對', () => {
+    expect(manualBlockReason('duipeng', baseInput, [auto('dudu', 2)], [])).toContain('唔可以同時計');
+    expect(manualBlockReason('jiadu', baseInput, [], ['duipeng'])).toContain('唔可以同時計');
+    expect(manualBlockReason('ttlg', baseInput, [auto('wzfdph', 15)], [])).toContain('只適用於嚦咕嚦咕');
+    expect(manualBlockReason('sild', baseInput, [auto('ligu', 60)], ['ttlg'])).toContain('唔可以同時計');
+  });
+
+  it('大花糊會取代正花及爛花，避免重複計番', () => {
+    const eightFlowerInput = { ...baseInput, zhengFlowers: 2, lanFlowers: 6 };
+    const before = [auto('zhenghua', 4), auto('lanhua', 6), auto('pinghu', 5)];
+    expect(manualBlockReason('dahuahu', eightFlowerInput, before, [])).toBeNull();
+    const after = applyManualOverrides(before, ['dahuahu']);
+    expect(after.some((i) => i.id === 'zhenghua' || i.id === 'lanhua')).toBe(false);
+    expect(after.some((i) => i.id === 'pinghu')).toBe(true);
+  });
 });
